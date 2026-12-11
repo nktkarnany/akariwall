@@ -6,7 +6,7 @@
 
 A slow, endless wall of your photos for any screen.
 
-**[See the live demo](https://nktkarnany.github.io/akariwall/)** · Free and open source (MIT)
+**[See the live demo](https://akariwall.art/)** · Free and open source (MIT)
 
 <p align="center">
   <img src="docs/app.jpg" alt="akariwall in a browser: photos of glowing paper lamps framed like lanterns, drifting over a dark purple wall, with the logo top left and four icons top right" width="900">
@@ -36,7 +36,7 @@ keynote-02.jpg | Panel: The Future of Light
 
 Hosting the photos yourself? List them in `captions.js` instead. Set `captions` in `config.js` to `"always"` (default), `"hover"` or `"off"`.
 
-**Branding.** Your event name needs no code: add it to the address, for example `https://nktkarnany.github.io/akariwall/?title=Acme%20Summit&brand&fullscreen`. For a logo, host your own copy and set `logo` (a path like `images/logo.svg`) and `showBrand: true` in `config.js`.
+**Branding.** Your event name needs no code: add it to the address, for example `https://akariwall.art/?title=Acme%20Summit&brand&fullscreen`. For a logo, host your own copy and set `logo` (a path like `images/logo.svg`) and `showBrand: true` in `config.js`.
 
 **Settings in the address.** `title`, `brand`, `speed` (0.5 is slower), `captions` (`always`, `hover` or `off`), `captionsize` (1.5 is 50% bigger), `theme` (`night` or `day`) and `bg` (a hex colour), joined with `&`.
 
@@ -44,7 +44,7 @@ Hosting the photos yourself? List them in `captions.js` instead. Set `captions` 
 
 - **Use a computer you can leave on.** A laptop on mains power or a PC stick. Turn off its sleep and screen saver.
 - **Pick the photos once.** The browser remembers them, so they come back after a restart.
-- **Start it by itself.** Make a shortcut that opens Chrome full screen on the wall, and put it in the computer's startup folder. On Windows: `chrome.exe --kiosk "https://nktkarnany.github.io/akariwall/?fullscreen"` (press `Win+R`, type `shell:startup`, and put the shortcut there). Chrome's `--kiosk` flag works the same way on Mac and Linux. I haven't tried every setup, so test yours before the day.
+- **Start it by itself.** Make a shortcut that opens Chrome full screen on the wall, and put it in the computer's startup folder. On Windows: `chrome.exe --kiosk "https://akariwall.art/?fullscreen"` (press `Win+R`, type `shell:startup`, and put the shortcut there). Chrome's `--kiosk` flag works the same way on Mac and Linux. I haven't tried every setup, so test yours before the day.
 - **Several screens.** Each computer keeps its own photos, so repeat the steps on each, or host one copy with the photos in `images/` and open it on all of them.
 - **Changing the photos.** Pick the folder again, or edit `images/` and run `node scripts/scan.js` if you host it yourself.
 
