@@ -56,10 +56,10 @@ Hosting the photos yourself? List them in `captions.js` instead. Set `captions` 
 | --- | --- |
 | `K` | fullscreen on or off: hides the controls, shows your logo in the corner |
 | `T` | day or night look |
-| `+` / `-` | make the photos bigger or smaller, like the plus and minus icons in the top bar (remembered in that browser) |
+| `+` / `-` | make the photos bigger or smaller, like the photo size buttons in settings (remembered in that browser) |
 | `Space` | pause or continue the drift |
 
-The palette icon sets the background: type a hex colour (`#1a0f2e`) or pick one. Light colours switch to the day look automatically. Link straight to one with `?bg=2a1608`.
+The settings icon (three sliders, top right) holds the photo size, the night or day look and the background colour: type a hex colour (`#1a0f2e`) or pick one. Light colours switch to the day look automatically. Link straight to one with `?bg=2a1608`.
 
 ## Where it works
 

@@ -621,6 +621,7 @@
   function setPhotoSize(value) {
     photoSize = Math.min(2.2, Math.max(0.5, Math.round(value * 100) / 100));
     document.documentElement.style.setProperty("--photo-scale", photoSize);
+    document.getElementById("sizevalue").textContent = `${Math.round(photoSize * 100)}%`;
     try {
       localStorage.setItem("akariwall-size", String(photoSize));
     } catch (e) {
@@ -659,8 +660,8 @@
 
   // ---------- background colour (type a hex like #1a0f2e) ----------
 
-  const bgPanel = document.getElementById("bgpanel");
-  const bgButton = document.getElementById("bgbtn");
+  const settingsPanel = document.getElementById("settings");
+  const settingsButton = document.getElementById("settingsbtn");
   const bgPicker = document.getElementById("bgpicker");
   const bgHex = document.getElementById("bghex");
 
@@ -706,13 +707,13 @@
     }
   }
 
-  function toggleBgPanel(open = bgPanel.hidden) {
-    bgPanel.hidden = !open;
-    bgButton.setAttribute("aria-expanded", String(open));
-    if (open) bgHex.focus();
+  function toggleSettings(open = settingsPanel.hidden) {
+    settingsPanel.hidden = !open;
+    settingsButton.setAttribute("aria-expanded", String(open));
+    if (open) document.getElementById("smaller").focus();
   }
 
-  bgButton.addEventListener("click", () => toggleBgPanel());
+  settingsButton.addEventListener("click", () => toggleSettings());
   bgPicker.addEventListener("input", () => setBackground(bgPicker.value));
   bgHex.addEventListener("input", () => {
     const hex = parseHex(bgHex.value);
@@ -724,7 +725,7 @@
     setTheme(config.theme);
   });
   document.addEventListener("click", (event) => {
-    if (!bgPanel.hidden && !event.target.closest("#bgpanel, #bgbtn")) toggleBgPanel(false);
+    if (!settingsPanel.hidden && !event.target.closest("#settings, #settingsbtn")) toggleSettings(false);
   });
 
   let wakeLock = null;
@@ -758,7 +759,14 @@
     body.classList.contains("fullscreen") ? exitFullscreen() : enterFullscreen();
   }
 
-  document.getElementById("theme").addEventListener("click", toggleTheme);
+  document.getElementById("look-night").addEventListener("click", () => {
+    setBackground(null);
+    setTheme("night");
+  });
+  document.getElementById("look-day").addEventListener("click", () => {
+    setBackground(null);
+    setTheme("day");
+  });
   document.getElementById("fullscreen").addEventListener("click", toggleFullscreen);
 
   document.addEventListener("fullscreenchange", () => {
@@ -774,7 +782,7 @@
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.target.matches && event.target.matches("input, textarea")) {
       if (event.key === "Escape") {
-        toggleBgPanel(false);
+        toggleSettings(false);
         event.target.blur(); // so the shortcut keys work again
       }
       return; // typing a hex colour, not a shortcut
@@ -789,7 +797,7 @@
       showToast(paused ? "Paused: press Space to continue" : "Moving again", 1500);
       event.preventDefault();
     } else if (key === "escape") {
-      if (!bgPanel.hidden) toggleBgPanel(false);
+      if (!settingsPanel.hidden) toggleSettings(false);
       else if (aboutOpen) setAbout(false);
       else if (body.classList.contains("fullscreen")) exitFullscreen();
     }
