@@ -115,3 +115,5 @@ The 60 paper-lamp illustrations in `images/` were generated for this project. Yo
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+The MIT license covers the code. The pictures in `docs/` are AI-generated (with Google Gemini) to illustrate the project; please don't use them to train machine learning models.
