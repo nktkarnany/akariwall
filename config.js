@@ -2,8 +2,8 @@
 window.AKARI_CONFIG = {
   // ---- words ----
   title: "akariwall", // your event or venue name
-  tagline: "An Endless Wall of Photos for Any Event or Screen",
-  about: "An endless wall of glowing photos for your event, venue or screen. Scroll to speed it up, point at a photo to pause the wall.",
+  tagline: "A Slow, Endless Wall of Photos",
+  about: "Photos drift slowly up the screen, each one framed like a glowing paper lamp. Scroll to speed it up, hover over a photo to pause.",
 
   // ---- branding ----
   logo: "", // path to your logo, e.g. "images/logo.svg" (replaces the little lamp dot)
