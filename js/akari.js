@@ -168,7 +168,6 @@
       this.el.className = "lantern";
       this.el.style.gridArea = `${rowStart} / ${colStart} / span ${rowSpan} / span ${colSpan}`;
       this.el.style.zIndex = zIndex;
-      this.el.style.setProperty("--flicker", `${(5 + Math.random() * 5).toFixed(1)}s`);
       this.el.style.setProperty("--delay", `${(Math.random() * 2.5).toFixed(2)}s`);
 
       const paper = document.createElement("div");

@@ -12,7 +12,6 @@ body.night {
   --bg: #0e0b16;
   --bg-edge: rgba(14, 11, 22, 0.92);
   --text: var(--ink);
-  --halo: rgba(255, 168, 80, 0.5);
   --grain-opacity: 0.12;
 }
 
@@ -20,7 +19,6 @@ body.day {
   --bg: #efe4cb;
   --bg-edge: rgba(239, 228, 203, 0.95);
   --text: #3a2c1e;
-  --halo: rgba(255, 170, 90, 0.28);
   --grain-opacity: 0.35;
 }
 
@@ -374,30 +372,6 @@ body.loading .lantern {
   filter: blur(5px);
 }
 
-/* the glow behind the paper */
-.lantern::before {
-  content: "";
-  position: absolute;
-  inset: -22px;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--halo), transparent);
-  animation: flicker var(--flicker, 6s) ease-in-out infinite paused;
-  animation-delay: var(--delay, 0s);
-  transition: filter 0.4s ease;
-}
-
-/* only glow while on screen */
-.lantern.visible::before {
-  animation-play-state: running;
-}
-
-@media (hover: hover) {
-  .lantern:hover::before {
-    filter: brightness(1.5);
-  }
-}
-
 .paper {
   position: relative;
   height: 100%;
@@ -556,19 +530,6 @@ body.fullscreen .bar {
 }
 
 /* ---------- motion ---------- */
-
-@keyframes flicker {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  35% {
-    opacity: 0.95;
-  }
-  60% {
-    opacity: 0.7;
-  }
-}
 
 @keyframes breathe {
   0%,
