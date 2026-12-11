@@ -5,7 +5,7 @@ A slow, endless wall of your photos for any screen.
 **[See the live demo](https://nktkarnany.github.io/akariwall/)** · Free and open source (MIT)
 
 <p align="center">
-  <img src="docs/wall.jpg" alt="akariwall in a browser: photos of glowing paper lamps framed like lanterns, drifting over a dark purple wall, with the logo top left and four icons top right" width="900">
+  <img src="docs/app.jpg" alt="akariwall in a browser: photos of glowing paper lamps framed like lanterns, drifting over a dark purple wall, with the logo top left and four icons top right" width="900">
 </p>
 
 Pick a folder of photos and they drift up the screen on a hand-made grid, each one framed like a paper lamp. Leave it running on a TV, a lobby screen or a gallery wall. Your photos stay on your computer.
