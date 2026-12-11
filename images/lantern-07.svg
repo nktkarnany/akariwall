@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960">
+<defs>
+<filter id="b"><feGaussianBlur stdDeviation="40"/></filter>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08211f"/><stop offset="1" stop-color="#05040a"/></linearGradient>
+<radialGradient id="halo"><stop offset="0" stop-color="#a8f0e4" stop-opacity="0.55"/><stop offset="1" stop-color="#a8f0e4" stop-opacity="0"/></radialGradient>
+<radialGradient id="body" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#a8f0e4"/><stop offset="0.7" stop-color="#2f9a94"/><stop offset="1" stop-color="#2f9a94" stop-opacity="0.85"/></radialGradient>
+</defs>
+<rect width="720" height="960" fill="url(#bg)"/>
+<circle cx="492" cy="666" r="149" fill="#2f9a94" opacity="0.08" filter="url(#b)"/>
+<circle cx="96" cy="346" r="127" fill="#2f9a94" opacity="0.18" filter="url(#b)"/>
+<circle cx="402" cy="603" r="221" fill="#2f9a94" opacity="0.16" filter="url(#b)"/>
+<circle cx="352" cy="3" r="252" fill="#2f9a94" opacity="0.17" filter="url(#b)"/>
+<ellipse cx="454" cy="484" rx="417" ry="417" fill="url(#halo)"/>
+<ellipse cx="454" cy="484" rx="171" ry="220" fill="url(#body)"/>
+<path d="M322 271 Q283 484 322 697" stroke="#08211f" stroke-opacity="0.16" stroke-width="2" fill="none"/>
+<path d="M366 271 Q340 484 366 697" stroke="#08211f" stroke-opacity="0.16" stroke-width="2" fill="none"/>
+<path d="M410 271 Q397 484 410 697" stroke="#08211f" stroke-opacity="0.16" stroke-width="2" fill="none"/>
+<path d="M454 271 Q454 484 454 697" stroke="#08211f" stroke-opacity="0.16" stroke-width="2" fill="none"/>
+<path d="M498 271 Q511 484 498 697" stroke="#08211f" stroke-opacity="0.16" stroke-width="2" fill="none"/>
+<path d="M542 271 Q568 484 542 697" stroke="#08211f" stroke-opacity="0.16" stroke-width="2" fill="none"/>
+<path d="M586 271 Q625 484 586 697" stroke="#08211f" stroke-opacity="0.16" stroke-width="2" fill="none"/>
+<rect x="388" y="247" width="132" height="22" rx="3" fill="#08211f" opacity="0.8"/>
+<line x1="454" y1="0" x2="454" y2="247" stroke="#a8f0e4" stroke-opacity="0.3"/>
+<circle cx="362" cy="514" r="3.1" fill="#a8f0e4" opacity="0.29"/>
+<circle cx="530" cy="242" r="1.7" fill="#a8f0e4" opacity="0.40"/>
+<circle cx="525" cy="197" r="3.3" fill="#a8f0e4" opacity="0.79"/>
+<circle cx="356" cy="367" r="2.7" fill="#a8f0e4" opacity="0.63"/>
+<circle cx="552" cy="592" r="3.1" fill="#a8f0e4" opacity="0.29"/>
+<circle cx="106" cy="244" r="3.4" fill="#a8f0e4" opacity="0.42"/>
+<circle cx="409" cy="12" r="1.7" fill="#a8f0e4" opacity="0.40"/>
+<circle cx="484" cy="664" r="3.2" fill="#a8f0e4" opacity="0.41"/>
+<circle cx="372" cy="446" r="2.7" fill="#a8f0e4" opacity="0.32"/>
+<circle cx="643" cy="191" r="3.9" fill="#a8f0e4" opacity="0.76"/>
+<circle cx="13" cy="441" r="3.5" fill="#a8f0e4" opacity="0.78"/>
+<circle cx="324" cy="258" r="2.0" fill="#a8f0e4" opacity="0.77"/>
+<circle cx="152" cy="558" r="1.9" fill="#a8f0e4" opacity="0.54"/>
+<circle cx="686" cy="127" r="3.6" fill="#a8f0e4" opacity="0.53"/>
+</svg>
