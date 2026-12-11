@@ -340,6 +340,59 @@
   // ---------- your own photos: folder picker and drag and drop ----------
 
   let objectUrls = [];
+  const resetButton = document.getElementById("reset");
+
+  // Your photos are kept in the browser's own storage (IndexedDB), so they are still
+  // there after a reload. Nothing leaves your computer.
+  const savedPhotos = {
+    open() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open("akariwall", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("photos", { autoIncrement: true });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    },
+    async save(files) {
+      try {
+        const db = await this.open();
+        const tx = db.transaction("photos", "readwrite");
+        tx.objectStore("photos").clear();
+        files.forEach((file) => tx.objectStore("photos").add(file));
+      } catch (e) {
+        /* storage can be blocked or full; the photos just won't be remembered */
+      }
+    },
+    async load() {
+      try {
+        const db = await this.open();
+        return await new Promise((resolve) => {
+          const request = db.transaction("photos").objectStore("photos").getAll();
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        return [];
+      }
+    },
+    async clear() {
+      try {
+        const db = await this.open();
+        db.transaction("photos", "readwrite").objectStore("photos").clear();
+      } catch (e) {
+        /* nothing to clear */
+      }
+    },
+  };
+
+  function showFiles(images, save) {
+    objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    objectUrls = images.map((file) => URL.createObjectURL(file));
+    photos = objectUrls;
+    resetButton.hidden = false;
+    if (save) savedPhotos.save(images);
+    return rebuild();
+  }
 
   function useFiles(files) {
     const images = files
@@ -352,11 +405,18 @@
     }
 
     showToast(`Loading ${images.length} photos...`, 8000);
-    objectUrls.forEach((url) => URL.revokeObjectURL(url));
-    objectUrls = images.map((file) => URL.createObjectURL(file));
-    photos = objectUrls;
-    rebuild().then(() => showToast(`${images.length} photos on the wall`));
+    showFiles(images, true).then(() => showToast(`${images.length} photos on the wall`));
   }
+
+  // go back to the demo lamps
+  resetButton.addEventListener("click", () => {
+    savedPhotos.clear();
+    objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    objectUrls = [];
+    photos = (window.AKARI_PHOTOS || []).slice();
+    resetButton.hidden = true;
+    rebuild().then(() => showToast("Back to the lamps"));
+  });
 
   document.getElementById("folder").addEventListener("change", (event) => {
     useFiles(Array.from(event.target.files));
@@ -507,6 +567,10 @@
     }, 300);
   });
 
-  rebuild();
+  // show the photos from last time if there are any, otherwise the lamps
+  savedPhotos.load().then((saved) => {
+    if (saved.length > 0) showFiles(saved, false);
+    else rebuild();
+  });
   requestAnimationFrame(frame);
 })();

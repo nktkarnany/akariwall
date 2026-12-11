@@ -8,7 +8,7 @@ No build step, no libraries, no account. It's plain HTML, CSS and JavaScript.
 
 ## Try it with your own photos
 
-**Quickest:** open `index.html`, click **Choose folder** and pick a folder of photos. You can also drop photos or a whole folder onto the page. Nothing is uploaded anywhere; the photos stay on your computer.
+**Quickest:** open `index.html`, click **Choose folder** and pick a folder of photos. You can also drop photos or a whole folder onto the page. Nothing is uploaded anywhere; the photos stay on your computer. They are remembered in your browser, so they are still there after a reload. Click **Back to lamps** to return to the demo lamps.
 
 **Make it permanent:** put your photos in the `images/` folder, then run:
 
@@ -56,7 +56,7 @@ It's a static site, so any static host works (Netlify, GitHub Pages, Vercel). Pu
 
 ## Demo images
 
-The pictures in `images/` are generated lantern illustrations made for this project, free for you to use and replace.
+The wall starts with 60 paper-lamp illustrations (round lanterns, ball lamps, tall lanterns and clusters, in seven colours) in `images/`. They were generated for this project, and you are free to use and replace them.
 
 ## License
 
