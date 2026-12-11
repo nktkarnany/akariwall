@@ -18,14 +18,11 @@
       captions: "always",
       speed: 1,
       shuffle: true,
-      kiosk: false,
-      kioskReloadHours: 6,
     },
     window.AKARI_CONFIG
   );
 
   const params = new URLSearchParams(window.location.search);
-  const isKiosk = config.kiosk || params.has("kiosk");
 
   // Reasonable defaults (from the original wall)
   const IDLE_SPEED = 0.5; // pixels per frame at 60fps
@@ -38,7 +35,7 @@
   const body = document.body;
   const mobileQuery = window.matchMedia("(max-width: 768px)");
   const canHover = window.matchMedia("(hover: hover)").matches;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !isKiosk;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let photos = (window.AKARI_PHOTOS || []).slice(); // list of image URLs
   let sizes = []; // [{ url, ratio }] where ratio = height / width
@@ -177,7 +174,7 @@
       this.el.appendChild(paper);
 
       // Pointing at a photo stops the drift and blurs the others
-      if (canHover && !isKiosk) {
+      if (canHover) {
         this.el.addEventListener("mouseenter", () => this.over());
         this.el.addEventListener("mouseleave", () => this.out());
       }
@@ -271,9 +268,8 @@
     if (!aboutOpen) wall.classList.remove("dim");
 
     if (sizes.length === 0) {
-      wall.innerHTML = isKiosk
-        ? '<p class="empty">No photos yet.</p>'
-        : '<p class="empty">No photos yet.<br />Click the folder icon above, or drop photos onto this page.</p>';
+      wall.innerHTML =
+        '<p class="empty">No photos yet.<br />Click the folder icon above, or drop photos onto this page.</p>';
       return;
     }
 
@@ -349,7 +345,6 @@
   window.addEventListener(
     "wheel",
     (event) => {
-      if (isKiosk) return;
       let delta = event.deltaY;
       if (event.deltaMode === 1) delta *= LINE_HEIGHT;
       else if (event.deltaMode === 2) delta *= PAGE_HEIGHT;
@@ -365,14 +360,13 @@
   window.addEventListener(
     "touchstart",
     (event) => {
-      if (!isKiosk) touchY = event.touches[0].clientY;
+      touchY = event.touches[0].clientY;
     },
     { passive: true }
   );
   window.addEventListener(
     "touchmove",
     (event) => {
-      if (isKiosk) return;
       const y = event.touches[0].clientY;
       scroll += touchY - y;
       touchY = y;
@@ -601,7 +595,7 @@
     if (event.target === about) setAbout(false); // clicking the empty space closes it
   });
 
-  // ---------- theme and party mode ----------
+  // ---------- theme and fullscreen mode ----------
 
   function setTheme(name) {
     body.classList.toggle("night", name === "night");
@@ -697,43 +691,38 @@
     }
   }
 
-  function enterParty() {
+  function enterFullscreen() {
     setAbout(false);
-    body.classList.add("party");
+    body.classList.add("fullscreen");
     keepAwake();
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
-    showToast("Party mode: press P or Esc to leave");
+    showToast("Fullscreen: press K or Esc to leave");
   }
 
-  function exitParty() {
-    body.classList.remove("party");
+  function exitFullscreen() {
+    body.classList.remove("fullscreen");
     if (wakeLock) wakeLock.release().catch(() => {});
     wakeLock = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
 
-  function toggleParty() {
-    body.classList.contains("party") ? exitParty() : enterParty();
+  function toggleFullscreen() {
+    body.classList.contains("fullscreen") ? exitFullscreen() : enterFullscreen();
   }
 
   document.getElementById("theme").addEventListener("click", toggleTheme);
-  document.getElementById("party").addEventListener("click", toggleParty);
+  document.getElementById("fullscreen").addEventListener("click", toggleFullscreen);
 
   document.addEventListener("fullscreenchange", () => {
-    // leaving fullscreen with Esc also leaves party mode
-    if (!document.fullscreenElement && body.classList.contains("party")) exitParty();
+    // leaving fullscreen with Esc also shows the controls again
+    if (!document.fullscreenElement && body.classList.contains("fullscreen")) exitFullscreen();
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && (isKiosk || body.classList.contains("party"))) keepAwake();
+    if (!document.hidden && body.classList.contains("fullscreen")) keepAwake();
   });
-
-  function toggleFullscreen() {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-  }
 
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -741,19 +730,17 @@
       if (event.key === "Escape") toggleBgPanel(false);
       return; // typing a hex colour, not a shortcut
     }
-    if (isKiosk) return; // an unattended screen ignores the keyboard, except F for fullscreen
     const key = event.key.toLowerCase();
-    if (key === "p") toggleParty();
+    if (key === "k") toggleFullscreen();
     else if (key === "t") toggleTheme();
     else if (key === " ") {
       paused = !paused;
       showToast(paused ? "Paused: press Space to continue" : "Moving again", 1500);
       event.preventDefault();
-    } else if (key === "f") toggleFullscreen();
-    else if (key === "escape") {
+    } else if (key === "escape") {
       if (!bgPanel.hidden) toggleBgPanel(false);
       else if (aboutOpen) setAbout(false);
-      else if (body.classList.contains("party")) exitParty();
+      else if (body.classList.contains("fullscreen")) exitFullscreen();
     }
   });
 
@@ -765,7 +752,7 @@
   document.getElementById("about-text").textContent = config.about;
   body.dataset.captions = config.captions;
 
-  // your logo replaces the little lamp dot, and can stay in the corner in party and kiosk mode
+  // your logo replaces the little lamp dot, and can stay in the corner in fullscreen
   if (config.logo) {
     const logoImage = document.getElementById("logo-img");
     logoImage.src = config.logo;
@@ -798,29 +785,8 @@
     parseHex(config.background || "");
   if (startBg) setBackground(startBg);
 
-  // ?party hides the controls straight away (fullscreen still needs a key press: F)
-  if (params.has("party")) body.classList.add("party");
-
-  // kiosk mode: for an unattended screen. No controls, no touching, and it looks after itself.
-  if (isKiosk) {
-    body.classList.add("kiosk");
-    keepAwake();
-
-    // if the animation freezes while the page is visible, reload
-    setInterval(() => {
-      if (!document.hidden && performance.now() - lastTime > 60000) window.location.reload();
-    }, 30000);
-
-    // after an unexpected error, try again from scratch
-    window.addEventListener("error", () => setTimeout(() => window.location.reload(), 60000), {
-      once: true,
-    });
-
-    // reload now and then so a screen that runs for days stays fresh
-    if (config.kioskReloadHours > 0) {
-      setTimeout(() => window.location.reload(), config.kioskReloadHours * 3600 * 1000);
-    }
-  }
+  // ?fullscreen hides the controls straight away (the browser only goes fullscreen on a key press: K)
+  if (params.has("fullscreen")) body.classList.add("fullscreen");
 
   // rebuild when the width changes (the grid is sized from the width)
   let resizeTimer;

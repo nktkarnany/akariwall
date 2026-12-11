@@ -16,7 +16,7 @@ Screenshots of the real app in device frames, using the demo lamps. Venue names 
 
 - **Lobby or stage screen:** add your event name and logo in the corner.
 - **Gallery or museum wall:** a caption on each photo, on a light background.
-- **Unattended screen:** kiosk mode hides the controls and keeps itself running, in landscape or portrait.
+- **Fullscreen:** press `K` to hide every control and fill the screen, in landscape or portrait.
 - **Any brand colour, and phones too.**
 
 <p align="center">
@@ -24,7 +24,7 @@ Screenshots of the real app in device frames, using the demo lamps. Venue names 
 </p>
 
 <p align="center">
-  <img src="docs/kiosk.jpg" alt="A portrait screen showing the wall in kiosk mode with a placeholder venue name in the corner" width="360">
+  <img src="docs/fullscreen.jpg" alt="A portrait screen showing the wall in fullscreen with a placeholder venue name in the corner" width="360">
   &nbsp;&nbsp;
   <img src="docs/phone.jpg" alt="The wall on a phone, showing the top bar and a few larger photos" width="300">
 </p>
@@ -41,7 +41,7 @@ Photos picked this way stay on that device. To show the same photos on every scr
 
 ## For events and venues
 
-**Kiosk mode.** Add `?kiosk` to the address (or set `kiosk: true` in `config.js`). It hides all controls and the cursor, ignores touch, and reloads itself if anything goes wrong. Press `F` once for fullscreen, or start Chrome with `--kiosk`. To get the controls back, open the page without `?kiosk`.
+**Fullscreen.** Press `K` (or click the sparkle icon). The wall fills the screen, every control and the cursor hide, and the screen is kept awake where the browser allows. Press `K` or `Esc` to come back. Add `?fullscreen` to the address to start with the controls hidden.
 
 **Captions.** Put a `captions.txt` in the folder you pick, one line per photo:
 
@@ -53,24 +53,21 @@ keynote-02.jpg | Panel: The Future of Light
 
 Hosting the photos yourself? List them in `captions.js` instead. Set `captions` in `config.js` to `"always"` (default), `"hover"` or `"off"`.
 
-**Branding.** In `config.js`, set `title` to your event name and `logo` to your logo's path. Set `showBrand: true` to keep them in the corner when the top bar is hidden.
+**Branding.** In `config.js`, set `title` to your event name and `logo` to your logo's path. Set `showBrand: true` to keep them in the corner in fullscreen.
 
-## Party mode and colours
+## Keys and colours
 
 | Key | Does |
 | --- | --- |
-| `P` | party mode: fullscreen, no controls, screen kept awake where the browser allows |
-| `F` | fullscreen on or off |
+| `K` | fullscreen on or off: hides the controls, shows your logo in the corner |
 | `T` | day or night look |
 | `Space` | pause or continue the drift |
-
-The sparkle icon also starts party mode, and `?party` in the address starts with the controls hidden.
 
 The palette icon sets the background: type a hex colour (`#1a0f2e`) or pick one. Light colours switch to the day look automatically. Link straight to one with `?bg=2a1608`.
 
 ## Make it yours
 
-Everything is in `config.js`: title, tagline, about text, logo, theme, background, captions, speed, shuffle and kiosk settings. Click the logo in the app to show the tagline and about text.
+Everything is in `config.js`: title, tagline, about text, logo, theme, background, captions, speed and shuffle. Click the logo in the app to show the tagline and about text.
 
 ## Put it online
 

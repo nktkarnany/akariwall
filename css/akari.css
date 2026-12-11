@@ -499,29 +499,8 @@ body[data-captions="hover"] .lantern:hover .caption {
   width: auto;
 }
 
-body.show-brand.party .brand,
-body.show-brand.kiosk .brand {
+body.show-brand.fullscreen .brand {
   display: flex;
-}
-
-/* ---------- kiosk mode: no controls, no touching ---------- */
-
-body.kiosk {
-  cursor: none;
-}
-
-body.kiosk .bar,
-body.kiosk .about,
-body.kiosk .toast {
-  display: none !important;
-}
-
-body.kiosk .wall {
-  pointer-events: none;
-}
-
-body.kiosk .caption {
-  opacity: 1 !important;
 }
 
 /* ---------- states ---------- */
@@ -539,11 +518,11 @@ body.dragging .wall {
   outline-offset: -12px;
 }
 
-body.party {
+body.fullscreen {
   cursor: none;
 }
 
-body.party .bar {
+body.fullscreen .bar {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

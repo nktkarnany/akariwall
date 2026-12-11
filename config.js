@@ -7,7 +7,7 @@ window.AKARI_CONFIG = {
 
   // ---- branding ----
   logo: "", // path to your logo, e.g. "images/logo.svg" (replaces the little lamp dot)
-  showBrand: false, // true = keep the logo and title in the corner in party and kiosk mode
+  showBrand: false, // true = keep the logo and title in the corner in fullscreen
 
   // ---- look ----
   theme: "night", // "night" or "day"
@@ -18,8 +18,4 @@ window.AKARI_CONFIG = {
   speed: 1, // 1 = default drift, 0.5 = slower, 2 = faster
   shuffle: true, // mix the photo order every time the page loads
 
-  // ---- kiosk mode (for unattended screens) ----
-  // Add ?kiosk to the address, or set kiosk: true to always run this way.
-  kiosk: false,
-  kioskReloadHours: 6, // reload the page this often to keep a long-running screen fresh (0 = never)
 };
