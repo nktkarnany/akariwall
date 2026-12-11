@@ -1,23 +1,38 @@
-// akariwall: an endless, slowly drifting wall of photos.
+// akariwall: an endless, slowly drifting wall of photos on a hand-made grid.
 // Plain JavaScript, no libraries, works straight from a folder (file://).
+//
+// The layout (js/layouts.js) is a fixed set of photo slots. Photos are matched to
+// slots by shape. The wall is two copies of the layout stacked on top of each other;
+// when one scrolls out of sight it jumps to the other end with a fresh set of photos.
 
 (() => {
   const config = Object.assign(
-    { title: "akariwall", tagline: "", theme: "night", columns: 0, speed: 1, shuffle: true },
+    { title: "akariwall", tagline: "", theme: "night", speed: 1, shuffle: true },
     window.AKARI_CONFIG
   );
+
+  // Reasonable defaults (from the original wall)
+  const IDLE_SPEED = 0.5; // pixels per frame at 60fps
+  const POSITION_BUFFER = 30; // photos slide in from this many pixels lower
+  const LINE_HEIGHT = 40;
+  const PAGE_HEIGHT = 800;
 
   const wall = document.getElementById("wall");
   const toast = document.getElementById("toast");
   const body = document.body;
+  const mobileQuery = window.matchMedia("(max-width: 768px)");
+  const canHover = window.matchMedia("(hover: hover)").matches;
 
   let photos = (window.AKARI_PHOTOS || []).slice(); // list of image URLs
   let sizes = []; // [{ url, ratio }] where ratio = height / width
-  let columns = []; // [{ track, offset, height, direction, speed }]
-  let wheelVelocity = 0; // extra px/s from the mouse wheel, fades away
+  let pool = []; // photos not used yet in this round
+  let tiles = []; // [top, bottom], each { el, slots }
+  let tileHeight = 0;
+  let scroll = 0; // how far the wall has scrolled, from 0 to tileHeight
+  let speed = 0; // extra speed from the mouse wheel
   let hovering = false;
-  let slowdown = 1; // eases down to 0.15 while the pointer is over a photo
   let lastTime = 0;
+  let observer;
 
   // ---------- small helpers ----------
 
@@ -42,12 +57,14 @@
     showToast.timer = setTimeout(() => toast.classList.remove("show"), ms);
   }
 
-  function columnCount() {
-    if (config.columns > 0) return config.columns;
-    return Math.min(8, Math.max(2, Math.round(window.innerWidth / 340)));
+  // Easing function for acceleration until halfway, then deceleration
+  function easing(progress) {
+    return progress < 0.5
+      ? 4 * progress * progress * progress
+      : (progress - 1) * (2 * progress - 2) * (2 * progress - 2) + 1;
   }
 
-  // ---------- loading photo sizes ----------
+  // ---------- loading photo shapes ----------
 
   function measure(url) {
     return new Promise((resolve) => {
@@ -58,47 +75,164 @@
     });
   }
 
-  async function loadPhotos(list) {
-    const results = await Promise.all(list.map(measure));
+  // Measure a few photos at a time so a big folder doesn't freeze the page.
+  async function loadSizes(list) {
+    const results = [];
+    let next = 0;
+    async function worker() {
+      while (next < list.length) {
+        const index = next++;
+        results[index] = await measure(list[index]);
+      }
+    }
+    await Promise.all(Array.from({ length: 6 }, worker));
     sizes = results.filter(Boolean);
   }
 
-  // ---------- building the wall ----------
+  // Take the photo whose shape is closest to the slot, so little gets cropped.
+  function takePhoto(slotRatio) {
+    if (pool.length === 0) pool = config.shuffle ? shuffled(sizes) : sizes.slice();
 
-  function makeLantern(url) {
-    const figure = document.createElement("figure");
-    figure.className = "lantern";
-    figure.style.setProperty("--flicker", `${(5 + Math.random() * 5).toFixed(1)}s`);
-    figure.style.setProperty("--delay", `${(Math.random() * 2.5).toFixed(2)}s`);
-
-    const paper = document.createElement("div");
-    paper.className = "paper";
-
-    const img = document.createElement("img");
-    img.src = safeUrl(url);
-    img.alt = "";
-    img.decoding = "async";
-    img.draggable = false;
-
-    paper.appendChild(img);
-    figure.appendChild(paper);
-    return figure;
+    let best = 0;
+    let bestScore = Infinity;
+    pool.forEach((photo, index) => {
+      const score = Math.abs(Math.log(photo.ratio / slotRatio));
+      if (score < bestScore) {
+        bestScore = score;
+        best = index;
+      }
+    });
+    return pool.splice(best, 1)[0].url;
   }
 
-  // Put each photo in whichever column is currently the shortest.
-  function distribute(items, count) {
-    const lists = Array.from({ length: count }, () => ({ items: [], height: 0 }));
-    for (const item of items) {
-      const shortest = lists.reduce((a, b) => (b.height < a.height ? b : a));
-      shortest.items.push(item);
-      shortest.height += item.ratio + 0.1;
+  // ---------- the wall: boxes and photo slots ----------
+
+  class Slot {
+    constructor([colStart, colSpan, rowStart, rowSpan, zIndex], rowRatio) {
+      this.ratio = (rowSpan * rowRatio) / colSpan; // the height / width this slot wants
+      this.buffer = POSITION_BUFFER;
+      this.shownBuffer = null;
+
+      this.el = document.createElement("figure");
+      this.el.className = "lantern";
+      this.el.style.gridArea = `${rowStart} / ${colStart} / span ${rowSpan} / span ${colSpan}`;
+      this.el.style.zIndex = zIndex;
+      this.el.style.setProperty("--flicker", `${(5 + Math.random() * 5).toFixed(1)}s`);
+      this.el.style.setProperty("--delay", `${(Math.random() * 2.5).toFixed(2)}s`);
+
+      const paper = document.createElement("div");
+      paper.className = "paper";
+      this.img = document.createElement("img");
+      this.img.alt = "";
+      this.img.decoding = "async";
+      this.img.draggable = false;
+      paper.appendChild(this.img);
+      this.el.appendChild(paper);
+
+      // Pointing at a photo stops the drift and blurs the others
+      if (canHover) {
+        this.el.addEventListener("mouseenter", () => this.over());
+        this.el.addEventListener("mouseleave", () => this.out());
+      }
     }
-    return lists.map((list) => list.items);
+
+    setPhoto(url) {
+      this.img.src = safeUrl(url);
+    }
+
+    isVisible() {
+      return this.el.dataset.visible === "1";
+    }
+
+    over() {
+      hovering = true;
+      wall.classList.add("dim");
+    }
+
+    out() {
+      hovering = false;
+      wall.classList.remove("dim");
+    }
+
+    // Called every frame: photos ease in from a little lower as they enter the screen
+    animate() {
+      if (speed !== 0) this.buffer = 0;
+      else if (!this.isVisible()) this.buffer = POSITION_BUFFER;
+      else if (this.buffer > 0) {
+        this.buffer -= 4 * easing(this.buffer / POSITION_BUFFER);
+        if (this.buffer < 0.05) this.buffer = 0;
+      }
+
+      const shown = Math.round(this.buffer * 10) / 10;
+      if (shown !== this.shownBuffer) {
+        this.el.style.transform = `translate3d(0, ${shown}px, 0)`;
+        this.shownBuffer = shown;
+      }
+    }
   }
+
+  function createTile(layout) {
+    const el = document.createElement("div");
+    el.className = "tile";
+    const slots = [];
+
+    layout.sections.forEach((section) => {
+      const [colStart, colSpan, rowStart, rowSpan] = section.box;
+
+      const box = document.createElement("div");
+      box.className = "box";
+      box.style.gridArea = `${rowStart} / ${colStart} / span ${rowSpan} / span ${colSpan}`;
+
+      const inner = document.createElement("div");
+      inner.className = "box-inner";
+      inner.style.gridTemplateColumns = `repeat(${colSpan * 2}, 1fr)`;
+      inner.style.gridTemplateRows = `repeat(${rowSpan * 2}, 1fr)`;
+      box.appendChild(inner);
+
+      section.slots.forEach((definition) => {
+        const slot = new Slot(definition, layout.rowRatio);
+        inner.appendChild(slot.el);
+        observer.observe(slot.el);
+        slots.push(slot);
+      });
+
+      el.appendChild(box);
+    });
+
+    wall.appendChild(el);
+    return { el, slots };
+  }
+
+  function fillTile(tile) {
+    shuffled(tile.slots).forEach((slot) => slot.setPhoto(takePhoto(slot.ratio)));
+  }
+
+  // Tells each slot when it is on screen (and fades it in or out)
+  function createObserver() {
+    return new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (entry.intersectionRatio > 0.7) {
+              entry.target.dataset.visible = 1;
+              entry.target.classList.add("visible");
+            }
+          } else {
+            entry.target.dataset.visible = 0;
+            entry.target.classList.remove("visible");
+          }
+        });
+      },
+      { threshold: [0, 0.7] }
+    );
+  }
+
+  // ---------- building ----------
 
   function build() {
+    if (observer) observer.disconnect();
     wall.innerHTML = "";
-    columns = [];
+    tiles = [];
 
     if (sizes.length === 0) {
       wall.innerHTML =
@@ -106,73 +240,83 @@
       return;
     }
 
-    const count = Math.min(columnCount(), sizes.length);
-    const ordered = config.shuffle ? shuffled(sizes) : sizes;
+    const layout = mobileQuery.matches ? AKARI_LAYOUTS.mobile : AKARI_LAYOUTS.desktop;
 
-    distribute(ordered, count).forEach((items, index) => {
-      const col = document.createElement("div");
-      col.className = "col";
-      const track = document.createElement("div");
-      track.className = "track";
-      col.appendChild(track);
-      wall.appendChild(col);
+    // the grid has fixed row heights, so every slot keeps its shape on any screen
+    const rowHeight = (wall.clientWidth / layout.columns) * layout.rowRatio;
+    wall.style.setProperty("--columns", layout.columns);
+    wall.style.setProperty("--rows", layout.rows);
+    wall.style.setProperty("--row-height", `${rowHeight}px`);
+    tileHeight = rowHeight * layout.rows;
 
-      // One "set" is every photo in this column. Repeat the photos until a set is
-      // taller than the screen, then add a second copy so the loop has no seam.
-      const set = document.createElement("div");
-      set.className = "set";
-      track.appendChild(set);
+    observer = createObserver();
+    pool = [];
+    tiles = [createTile(layout), createTile(layout)];
+    tiles.forEach(fillTile);
 
-      let round = 0;
-      do {
-        items.forEach((item) => set.appendChild(makeLantern(item.url)));
-        round++;
-      } while (set.getBoundingClientRect().height < window.innerHeight * 1.2 && round < 20);
-
-      track.appendChild(set.cloneNode(true));
-
-      const height = set.getBoundingClientRect().height;
-      columns.push({
-        track,
-        height,
-        offset: Math.random() * height,
-        direction: index % 2 === 0 ? 1 : -1, // neighbours drift in opposite directions
-        speed: (14 + Math.random() * 16) * config.speed, // px per second
-      });
-    });
+    // start somewhere random in the first copy
+    scroll = Math.random() * Math.max(0, tileHeight - window.innerHeight);
+    place();
   }
 
   async function rebuild() {
-    await loadPhotos(photos);
+    await loadSizes(photos);
     build();
-    body.classList.remove("loading");
+
+    // the intro: the first photos light up one by one, then settle
+    wall.classList.add("intro");
+    setTimeout(() => {
+      body.classList.remove("loading");
+      setTimeout(() => wall.classList.remove("intro"), 4000);
+    }, 600);
   }
 
   // ---------- animation ----------
 
+  function place() {
+    tiles[0].el.style.transform = `translate3d(0, ${-scroll}px, 0)`;
+    tiles[1].el.style.transform = `translate3d(0, ${tileHeight - scroll}px, 0)`;
+  }
+
   function frame(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000 || 0);
+    const frames = Math.min(3, (now - lastTime) / 16.667 || 1); // 1 = one frame at 60fps
     lastTime = now;
 
-    slowdown += ((hovering ? 0.15 : 1) - slowdown) * Math.min(1, dt * 4);
-    wheelVelocity *= Math.pow(0.04, dt); // fades out in about a second
+    if (tiles.length) {
+      const idle = hovering ? 0 : IDLE_SPEED * config.speed;
+      scroll += (idle + speed) * frames;
 
-    for (const col of columns) {
-      col.offset += (col.direction * col.speed * slowdown + wheelVelocity) * dt;
-      col.offset = ((col.offset % col.height) + col.height) % col.height;
-      col.track.style.transform = `translate3d(0, ${-col.offset.toFixed(2)}px, 0)`;
+      // the top copy has scrolled away: send it to the bottom with new photos
+      if (scroll >= tileHeight) {
+        scroll -= tileHeight;
+        tiles.push(tiles.shift());
+        fillTile(tiles[1]);
+      } else if (scroll < 0) {
+        scroll += tileHeight;
+        tiles.unshift(tiles.pop());
+        fillTile(tiles[0]);
+      }
+
+      place();
+      tiles.forEach((tile) => tile.slots.forEach((slot) => slot.animate()));
     }
 
     requestAnimationFrame(frame);
   }
 
-  // ---------- input: wheel, touch, hover ----------
+  // ---------- input: wheel and touch ----------
 
+  let wheelTimer;
   window.addEventListener(
     "wheel",
     (event) => {
-      wheelVelocity += event.deltaY * 1.2;
-      wheelVelocity = Math.max(-3000, Math.min(3000, wheelVelocity));
+      let delta = event.deltaY;
+      if (event.deltaMode === 1) delta *= LINE_HEIGHT;
+      else if (event.deltaMode === 2) delta *= PAGE_HEIGHT;
+
+      speed = Math.max(-150, Math.min(150, delta));
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => (speed = 0), 60);
     },
     { passive: true }
   );
@@ -187,16 +331,11 @@
     "touchmove",
     (event) => {
       const y = event.touches[0].clientY;
-      for (const col of columns) col.offset += touchY - y;
+      scroll += touchY - y;
       touchY = y;
     },
     { passive: true }
   );
-
-  wall.addEventListener("mouseover", (event) => {
-    hovering = Boolean(event.target.closest(".lantern"));
-  });
-  wall.addEventListener("mouseleave", () => (hovering = false));
 
   // ---------- your own photos: folder picker and drag and drop ----------
 
@@ -212,6 +351,7 @@
       return;
     }
 
+    showToast(`Loading ${images.length} photos...`, 8000);
     objectUrls.forEach((url) => URL.revokeObjectURL(url));
     objectUrls = images.map((file) => URL.createObjectURL(file));
     photos = objectUrls;
@@ -231,14 +371,17 @@
       const reader = entry.createReader();
       const found = [];
       const readBatch = () =>
-        reader.readEntries(async (batch) => {
-          if (batch.length === 0) {
-            resolve(found.flat());
-            return;
-          }
-          for (const child of batch) found.push(await readEntry(child));
-          readBatch();
-        }, () => resolve(found.flat()));
+        reader.readEntries(
+          async (batch) => {
+            if (batch.length === 0) {
+              resolve(found.flat());
+              return;
+            }
+            for (const child of batch) found.push(await readEntry(child));
+            readBatch();
+          },
+          () => resolve(found.flat())
+        );
       readBatch();
     });
   }
@@ -255,7 +398,9 @@
     body.classList.remove("dragging");
 
     const items = Array.from(event.dataTransfer.items || []);
-    const entries = items.map((item) => item.webkitGetAsEntry && item.webkitGetAsEntry()).filter(Boolean);
+    const entries = items
+      .map((item) => item.webkitGetAsEntry && item.webkitGetAsEntry())
+      .filter(Boolean);
 
     const files = entries.length
       ? (await Promise.all(entries.map(readEntry))).flat().filter(Boolean)
@@ -349,6 +494,7 @@
   // ?party hides the controls straight away (fullscreen still needs a key press: F)
   if (new URLSearchParams(window.location.search).has("party")) body.classList.add("party");
 
+  // rebuild when the width changes (the grid is sized from the width)
   let resizeTimer;
   let lastWidth = window.innerWidth;
   window.addEventListener("resize", () => {
