@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" alt="akariwall logo: an amber paper lantern" width="120">
+</p>
+
 # akariwall
 
 A slow, endless wall of your photos for any screen.
