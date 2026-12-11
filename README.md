@@ -8,6 +8,40 @@ No build step, no libraries, no account. It's plain HTML, CSS and JavaScript.
 
 **Live demo:** https://nktkarnany.github.io/akariwall/
 
+<p align="center">
+  <img src="docs/hero.jpg" alt="akariwall running full screen on a TV: photos of paper lamps drifting on a dark purple background" width="900">
+</p>
+
+## Where it works
+
+These pictures are screenshots of akariwall running, placed in device frames. The photos are the demo lamps, and the event and venue names are placeholders.
+
+**A lobby or conference screen.** Put your event name and logo in the corner (see [Your event's branding](#your-events-branding)).
+
+<p align="center">
+  <img src="docs/lobby.jpg" alt="A wall of lamp photos on a TV with an event name and logo in the bottom-left corner" width="760">
+</p>
+
+**A museum or gallery wall.** Captions along the bottom of each photo, on a light background.
+
+<p align="center">
+  <img src="docs/museum.jpg" alt="A wall of lamp photos on a cream background, each with a caption such as Ball lamp, amber" width="760">
+</p>
+
+**An unattended screen.** Kiosk mode hides every control and looks after itself, in landscape or portrait.
+
+<p align="center">
+  <img src="docs/kiosk.jpg" alt="A portrait screen showing the wall in kiosk mode with a venue name in the corner" width="360">
+  &nbsp;&nbsp;
+  <img src="docs/phone.jpg" alt="The wall on a phone, using the mobile layout" width="300">
+</p>
+
+**Any screen, any colour.** It adapts to phones, and you can match your brand with a hex colour or the day look.
+
+<p align="center">
+  <img src="docs/colours.jpg" alt="Four versions of the wall: night, day, a dark brown background and a dark teal background" width="760">
+</p>
+
 ## Try it with your own photos
 
 **Quickest:** open `index.html`, click the folder icon at the top right and pick a folder of photos. You can also drop photos or a whole folder onto the page. Nothing is uploaded anywhere; the photos stay on your computer. They are remembered in your browser, so they are still there after a reload. Click the lamp icon (it appears while your photos are showing) to return to the demo lamps.
