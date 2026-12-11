@@ -5,27 +5,38 @@ A slow, endless wall of your photos for any screen.
 **[See the live demo](https://nktkarnany.github.io/akariwall/)** · Free and open source (MIT)
 
 <p align="center">
-  <img src="docs/hero.jpg" alt="akariwall on a TV: illustrated paper lamps drifting upward on a dark purple background, each in a glowing paper frame" width="900">
+  <img src="docs/event.jpg" alt="Illustration of an evening event: a crowd of faceless silhouettes in front of a large stage screen showing the akariwall photo wall" width="900">
 </p>
 
 Pick a folder of photos and they drift up the screen on a hand-made grid, each one framed like a paper lamp. Leave it running on a TV, a lobby screen or a gallery wall. Your photos stay on your computer.
 
 ## Where it works
 
-Screenshots of the real app in device frames, using the demo lamps. Venue names are placeholders.
+These are illustrations I drew to show the idea: the screens show the real app, the pictures on them are generated stand-ins, and the people are stylised figures. Names like "Your Company" are placeholders.
 
-- **Lobby or stage screen:** add your event name and logo in the corner.
-- **Gallery or museum wall:** a caption on each photo, on a light background.
-- **Fullscreen:** press `K` to hide every control and fill the screen, in landscape or portrait.
-- **Any brand colour, and phones too.**
+**A conference or trade-show booth.** Put your company name in the corner and let the wall run behind the counter.
 
 <p align="center">
-  <img src="docs/museum.jpg" alt="A wall of lamp photos on a cream background, each with a caption such as Ball lamp, amber" width="760">
+  <img src="docs/booth.jpg" alt="Illustration of a trade-show booth with a large wall screen showing the photo wall, a counter with two staff and four visitors" width="760">
 </p>
 
+**A museum or gallery.** A caption on every picture, on a light background.
+
 <p align="center">
-  <img src="docs/fullscreen.jpg" alt="A portrait screen showing the wall in fullscreen with a placeholder venue name in the corner" width="360">
-  &nbsp;&nbsp;
+  <img src="docs/museum.jpg" alt="Illustration of a gallery with a tall wall screen showing captioned pictures on a cream background, framed art and visitors around it" width="760">
+</p>
+
+**An evening event.** Fill the stage screen and press `K` for fullscreen.
+
+**A cafe or shop.** Menu favourites on a warm background above the counter.
+
+<p align="center">
+  <img src="docs/cafe.jpg" alt="Illustration of a cafe with a wall screen above the counter showing food and drink pictures, a barista and customers" width="760">
+</p>
+
+**And on a phone,** in any colour you like:
+
+<p align="center">
   <img src="docs/phone.jpg" alt="The wall on a phone, showing the top bar and a few larger photos" width="300">
 </p>
 
