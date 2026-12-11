@@ -1,10 +1,12 @@
 # akariwall
 
-An endless wall of glowing photos for your TV, party or desk.
+An endless wall of glowing photos for events, venues and screens.
 
-Your photos drift slowly upward on a hand-composed grid, each one glued on washi paper and lit from behind like an akari paper lamp. Leave it running on a TV, scroll to speed it up, or point at a photo to pause the wall and blur the rest.
+Your photos drift slowly upward on a hand-composed grid, each one glued on washi paper and lit from behind like an akari paper lamp. It runs happily unattended on a lobby screen, a museum wall, a conference stage or a TV at a party.
 
 No build step, no libraries, no account. It's plain HTML, CSS and JavaScript.
+
+**Live demo:** https://nktkarnany.github.io/akariwall/
 
 ## Try it with your own photos
 
@@ -19,7 +21,7 @@ node scripts/scan.js
 That writes the list of photos to `photos.js`. To scan another folder:
 
 ```bash
-node scripts/scan.js ~/Pictures/party
+node scripts/scan.js ~/Pictures/event
 ```
 
 Then open `index.html` again. (If your photos live outside this project, the page only finds them when opened straight from disk, not when hosted.)
@@ -30,9 +32,39 @@ The layout (`js/layouts.js`) is a fixed set of photo slots of different shapes: 
 
 Phone-sized screens (768px wide and under) use a separate layout.
 
-## About overlay
+## For events and venues
 
-Click the akariwall logo at the top left. The wall pauses and blurs, and an overlay shows the tagline, a short description and the credit. Click an empty part of the screen, the logo again, or press `Esc` to close it. Edit the description, links and credit in `index.html` (look for `class="about"`), and the tagline in `config.js`.
+### Kiosk mode
+
+For a screen nobody should be fiddling with, open the page with `?kiosk` on the end (or set `kiosk: true` in `config.js`):
+
+```
+index.html?kiosk
+```
+
+It hides every control, ignores touch, mouse wheel and hover, hides the cursor, asks the screen to stay awake, and looks after itself: it reloads if the animation ever freezes or the page hits an error, and reloads every few hours (`kioskReloadHours`) to stay fresh. Keyboard shortcuts still work for staff (`F` for fullscreen). To get the controls back, open the page without `?kiosk`.
+
+Browsers only allow fullscreen after a key press or click, so press `F` once, or start the browser in its kiosk mode (for Chrome: `--kiosk`).
+
+### Captions
+
+Add a line of text to each photo (a title, photographer, session or artwork label). Two ways:
+
+- **In a folder:** put a `captions.txt` in the folder you choose in the page, one line per photo:
+
+  ```
+  # file name | caption
+  keynote-01.jpg | Opening keynote, Main Hall
+  keynote-02.jpg | Panel: The Future of Light
+  ```
+
+- **In the project:** list them in `captions.js`, by file name or by the path in `photos.js`.
+
+Captions show along the bottom of each photo. Set `captions` in `config.js` to `"always"` (default), `"hover"` or `"off"`. Kiosk mode always shows them.
+
+### Your event's branding
+
+In `config.js`, set `title` to your event name and `logo` to the path of your logo (for example `"images/logo.svg"`). The logo replaces the little lamp at the top left. Set `showBrand: true` to keep the logo and name in the bottom-left corner in party and kiosk mode, when the top bar is hidden. Change the colours with the background picker, or set `background` in `config.js`.
 
 ## Party mode
 
@@ -52,9 +84,13 @@ Click the palette icon and type a hex colour (`#1a0f2e`, `1a0f2e` or `#fa3` all 
 
 You can also link straight to a colour: `index.html?bg=2a1608`. To set it for everyone, use `background` in `config.js`.
 
+## About overlay
+
+Click the logo at the top left. The wall pauses and blurs, and an overlay shows the tagline, a short description and the credit. Click an empty part of the screen, the logo again, or press `Esc` to close it. Edit the tagline and description in `config.js`, and the credit in `index.html` (look for `class="about"`).
+
 ## Make it yours
 
-Edit `config.js`: title, tagline, theme (`night` or `day`), background colour, drift speed, and whether to shuffle.
+Everything is in `config.js`: title, tagline, description, logo, theme (`night` or `day`), background colour, captions, drift speed, shuffle and kiosk settings.
 
 ## Change the layout
 
@@ -62,7 +98,7 @@ Open `js/layouts.js`. Each section is a box on the grid, and each slot inside it
 
 ## Put it online
 
-It's a static site, so any static host works (Netlify, GitHub Pages, Vercel). Publish the folder as it is.
+It's a static site, so any static host works (GitHub Pages, Netlify, Vercel). Publish the folder as it is.
 
 ## Demo images
 

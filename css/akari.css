@@ -118,6 +118,12 @@ body::before {
   outline: none;
 }
 
+.logo-img {
+  height: 1.5rem;
+  width: auto;
+  margin-right: 0.7em;
+}
+
 .dot {
   display: inline-block;
   width: 0.55em;
@@ -409,6 +415,87 @@ body.loading .lantern {
       rgba(70, 35, 10, 0.07) 22px 23px
     ),
     radial-gradient(ellipse at 50% 40%, rgba(255, 200, 120, 0.14), transparent 75%);
+}
+
+/* ---------- captions ---------- */
+
+.caption {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding: 1.6rem 0.6rem 0.45rem;
+  background: linear-gradient(to top, rgba(10, 6, 4, 0.8), transparent);
+  color: #fff6e3;
+  font-size: clamp(0.6rem, 0.85vw, 0.8rem);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.caption:empty,
+body[data-captions="off"] .caption {
+  display: none;
+}
+
+body[data-captions="hover"] .caption {
+  opacity: 0;
+}
+
+body[data-captions="hover"] .lantern:hover .caption {
+  opacity: 1;
+}
+
+/* ---------- event branding ---------- */
+
+.brand {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.25rem;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+.brand-logo {
+  height: 2rem;
+  width: auto;
+}
+
+body.show-brand.party .brand,
+body.show-brand.kiosk .brand {
+  display: flex;
+}
+
+/* ---------- kiosk mode: no controls, no touching ---------- */
+
+body.kiosk {
+  cursor: none;
+}
+
+body.kiosk .bar,
+body.kiosk .about,
+body.kiosk .bgpanel,
+body.kiosk .toast {
+  display: none !important;
+}
+
+body.kiosk .wall {
+  pointer-events: none;
+}
+
+body.kiosk .caption {
+  opacity: 1 !important;
 }
 
 /* ---------- states ---------- */

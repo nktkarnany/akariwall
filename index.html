@@ -6,12 +6,12 @@
     <title>akariwall</title>
     <meta
       name="description"
-      content="An endless wall of glowing photos for your TV, party or desk."
+      content="An endless wall of glowing photos for events, venues and screens."
     />
     <meta property="og:title" content="akariwall" />
     <meta
       property="og:description"
-      content="An endless wall of glowing photos for your TV, party or desk."
+      content="An endless wall of glowing photos for events, venues and screens."
     />
     <link
       rel="icon"
@@ -23,7 +23,8 @@
     <header class="bar">
       <h1 class="name">
         <button id="logo" type="button" aria-expanded="false" aria-controls="about" title="About">
-          <span class="dot"></span><span id="title">akariwall</span>
+          <img class="logo-img" id="logo-img" alt="" hidden /><span class="dot"></span
+          ><span id="title">akariwall</span>
         </button>
       </h1>
       <nav class="actions">
@@ -54,10 +55,7 @@
     <section class="about" id="about" aria-label="About akariwall">
       <div>
         <p class="about-tagline" id="tagline"></p>
-        <p class="about-text">
-          An endless wall of glowing photos for your TV, party or desk. Drop in a folder of
-          photos and let it drift. Scroll to speed it up, point at a photo to pause the wall.
-        </p>
+        <p class="about-text" id="about-text"></p>
       </div>
       <div class="about-footer">
         <p>©2026 akariwall</p>
@@ -70,10 +68,17 @@
 
     <main class="wall" id="wall"></main>
 
+    <!-- shown in party and kiosk mode when showBrand is on in config.js -->
+    <div class="brand" id="brand">
+      <img class="brand-logo" id="brand-logo" alt="" hidden />
+      <span id="brand-title"></span>
+    </div>
+
     <p class="toast" id="toast"></p>
 
     <script src="config.js"></script>
     <script src="photos.js"></script>
+    <script src="captions.js"></script>
     <script src="js/layouts.js"></script>
     <script src="js/akari.js"></script>
   </body>

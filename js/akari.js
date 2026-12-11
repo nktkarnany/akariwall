@@ -7,9 +7,25 @@
 
 (() => {
   const config = Object.assign(
-    { title: "akariwall", tagline: "", theme: "night", speed: 1, shuffle: true },
+    {
+      title: "akariwall",
+      tagline: "",
+      about: "",
+      logo: "",
+      showBrand: false,
+      theme: "night",
+      background: "",
+      captions: "always",
+      speed: 1,
+      shuffle: true,
+      kiosk: false,
+      kioskReloadHours: 6,
+    },
     window.AKARI_CONFIG
   );
+
+  const params = new URLSearchParams(window.location.search);
+  const isKiosk = config.kiosk || params.has("kiosk");
 
   // Reasonable defaults (from the original wall)
   const IDLE_SPEED = 0.5; // pixels per frame at 60fps
@@ -33,6 +49,7 @@
   let hovering = false;
   let aboutOpen = false;
   let lastTime = 0;
+  let lastFrameAt = performance.now();
   let observer;
 
   // ---------- small helpers ----------
@@ -49,6 +66,37 @@
   function safeUrl(url) {
     if (url.startsWith("blob:") || url.startsWith("data:")) return url;
     return encodeURI(url).replace(/#/g, "%23");
+  }
+
+  // ---------- captions ----------
+
+  // text for each photo: from captions.js, plus captions.txt when you choose a folder
+  let captions = Object.assign({}, window.AKARI_CAPTIONS);
+  const fileNames = new Map(); // object URL -> original file name
+
+  function fileName(url) {
+    if (fileNames.has(url)) return fileNames.get(url);
+    try {
+      return decodeURIComponent(url.split("/").pop().split("?")[0]);
+    } catch (e) {
+      return url;
+    }
+  }
+
+  function captionFor(url) {
+    return captions[url] || captions[fileName(url)] || "";
+  }
+
+  // one photo per line:  file name | caption   (lines starting with # are ignored)
+  function parseCaptions(text) {
+    const found = {};
+    text.split(/\r?\n/).forEach((raw) => {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) return;
+      const split = line.includes("|") ? line.indexOf("|") : line.indexOf(":");
+      if (split > 0) found[line.slice(0, split).trim()] = line.slice(split + 1).trim();
+    });
+    return found;
   }
 
   function showToast(message, ms = 4000) {
@@ -127,11 +175,14 @@
       this.img.alt = "";
       this.img.decoding = "async";
       this.img.draggable = false;
+      this.caption = document.createElement("figcaption");
+      this.caption.className = "caption";
       paper.appendChild(this.img);
+      paper.appendChild(this.caption);
       this.el.appendChild(paper);
 
       // Pointing at a photo stops the drift and blurs the others
-      if (canHover) {
+      if (canHover && !isKiosk) {
         this.el.addEventListener("mouseenter", () => this.over());
         this.el.addEventListener("mouseleave", () => this.out());
       }
@@ -139,6 +190,7 @@
 
     setPhoto(url) {
       this.img.src = safeUrl(url);
+      this.caption.textContent = captionFor(url);
     }
 
     isVisible() {
@@ -282,6 +334,7 @@
   function frame(now) {
     const frames = Math.min(3, (now - lastTime) / 16.667 || 1); // 1 = one frame at 60fps
     lastTime = now;
+    lastFrameAt = performance.now();
 
     if (tiles.length) {
       const idle = hovering || aboutOpen ? 0 : IDLE_SPEED * config.speed;
@@ -311,6 +364,7 @@
   window.addEventListener(
     "wheel",
     (event) => {
+      if (isKiosk) return;
       let delta = event.deltaY;
       if (event.deltaMode === 1) delta *= LINE_HEIGHT;
       else if (event.deltaMode === 2) delta *= PAGE_HEIGHT;
@@ -325,12 +379,15 @@
   let touchY = null;
   window.addEventListener(
     "touchstart",
-    (event) => (touchY = event.touches[0].clientY),
+    (event) => {
+      if (!isKiosk) touchY = event.touches[0].clientY;
+    },
     { passive: true }
   );
   window.addEventListener(
     "touchmove",
     (event) => {
+      if (isKiosk) return;
       const y = event.touches[0].clientY;
       scroll += touchY - y;
       touchY = y;
@@ -386,27 +443,40 @@
     },
   };
 
-  function showFiles(images, save) {
+  const isImage = (file) => file.type && file.type.startsWith("image/");
+  const isCaptionFile = (file) => (file.name || "").toLowerCase() === "captions.txt";
+
+  // files = the photos plus an optional captions.txt
+  async function showFiles(files, save) {
+    const images = files.filter(isImage).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    const captionFile = files.find(isCaptionFile);
+
+    captions = Object.assign({}, window.AKARI_CAPTIONS);
+    if (captionFile) Object.assign(captions, parseCaptions(await captionFile.text()));
+
     objectUrls.forEach((url) => URL.revokeObjectURL(url));
-    objectUrls = images.map((file) => URL.createObjectURL(file));
+    fileNames.clear();
+    objectUrls = images.map((file) => {
+      const url = URL.createObjectURL(file);
+      fileNames.set(url, file.name);
+      return url;
+    });
     photos = objectUrls;
     resetButton.hidden = false;
-    if (save) savedPhotos.save(images);
+    if (save) savedPhotos.save(captionFile ? [...images, captionFile] : images);
     return rebuild();
   }
 
   function useFiles(files) {
-    const images = files
-      .filter((file) => file.type.startsWith("image/"))
-      .sort((a, b) => a.name.localeCompare(b.name));
+    const count = files.filter(isImage).length;
 
-    if (images.length === 0) {
+    if (count === 0) {
       showToast("No images found there");
       return;
     }
 
-    showToast(`Loading ${images.length} photos...`, 8000);
-    showFiles(images, true).then(() => showToast(`${images.length} photos on the wall`));
+    showToast(`Loading ${count} photos...`, 8000);
+    showFiles(files, true).then(() => showToast(`${count} photos on the wall`));
   }
 
   // go back to the demo lamps
@@ -414,6 +484,8 @@
     savedPhotos.clear();
     objectUrls.forEach((url) => URL.revokeObjectURL(url));
     objectUrls = [];
+    fileNames.clear();
+    captions = Object.assign({}, window.AKARI_CAPTIONS);
     photos = (window.AKARI_PHOTOS || []).slice();
     resetButton.hidden = true;
     rebuild().then(() => showToast("Back to the lamps"));
@@ -614,7 +686,7 @@
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && body.classList.contains("party")) keepAwake();
+    if (!document.hidden && (isKiosk || body.classList.contains("party"))) keepAwake();
   });
 
   window.addEventListener("keydown", (event) => {
@@ -637,6 +709,21 @@
   document.title = config.title;
   document.getElementById("title").textContent = config.title;
   document.getElementById("tagline").textContent = config.tagline;
+  document.getElementById("about-text").textContent = config.about;
+  body.dataset.captions = config.captions;
+
+  // your logo replaces the little lamp dot, and can stay in the corner in party and kiosk mode
+  if (config.logo) {
+    const logoImage = document.getElementById("logo-img");
+    logoImage.src = config.logo;
+    logoImage.hidden = false;
+    document.querySelector(".dot").hidden = true;
+    const brandLogo = document.getElementById("brand-logo");
+    brandLogo.src = config.logo;
+    brandLogo.hidden = false;
+  }
+  document.getElementById("brand-title").textContent = config.title;
+  body.classList.toggle("show-brand", Boolean(config.showBrand));
 
   let savedTheme = null;
   try {
@@ -653,13 +740,34 @@
   } catch (e) {
     /* ignore */
   }
-  const startBg = parseHex(new URLSearchParams(window.location.search).get("bg") || "") ||
+  const startBg = parseHex(params.get("bg") || "") ||
     parseHex(savedBg || "") ||
     parseHex(config.background || "");
   if (startBg) setBackground(startBg);
 
   // ?party hides the controls straight away (fullscreen still needs a key press: F)
-  if (new URLSearchParams(window.location.search).has("party")) body.classList.add("party");
+  if (params.has("party")) body.classList.add("party");
+
+  // kiosk mode: for an unattended screen. No controls, no touching, and it looks after itself.
+  if (isKiosk) {
+    body.classList.add("kiosk");
+    keepAwake();
+
+    // if the animation freezes while the page is visible, reload
+    setInterval(() => {
+      if (!document.hidden && performance.now() - lastFrameAt > 60000) window.location.reload();
+    }, 30000);
+
+    // after an unexpected error, try again from scratch
+    window.addEventListener("error", () => setTimeout(() => window.location.reload(), 60000), {
+      once: true,
+    });
+
+    // reload now and then so a screen that runs for days stays fresh
+    if (config.kioskReloadHours > 0) {
+      setTimeout(() => window.location.reload(), config.kioskReloadHours * 3600 * 1000);
+    }
+  }
 
   // rebuild when the width changes (the grid is sized from the width)
   let resizeTimer;
