@@ -8,7 +8,7 @@ No build step, no libraries, no account. It's plain HTML, CSS and JavaScript.
 
 ## Try it with your own photos
 
-**Quickest:** open `index.html`, click **Choose folder** and pick a folder of photos. You can also drop photos or a whole folder onto the page. Nothing is uploaded anywhere; the photos stay on your computer. They are remembered in your browser, so they are still there after a reload. Click **Back to lamps** to return to the demo lamps.
+**Quickest:** open `index.html`, click the folder icon at the top right and pick a folder of photos. You can also drop photos or a whole folder onto the page. Nothing is uploaded anywhere; the photos stay on your computer. They are remembered in your browser, so they are still there after a reload. Click the lamp icon (it appears while your photos are showing) to return to the demo lamps.
 
 **Make it permanent:** put your photos in the `images/` folder, then run:
 
@@ -32,19 +32,25 @@ Phone-sized screens (768px wide and under) use a separate layout.
 
 ## Party mode
 
-Click **Party mode** or press `P`. It goes fullscreen, hides the controls and the cursor, and asks the screen to stay awake. Press `P` or `Esc` to leave.
+Click the sparkle icon or press `P`. It goes fullscreen, hides the controls and the cursor, and asks the screen to stay awake. Press `P` or `Esc` to leave.
 
 | Key | Does |
 | --- | --- |
 | `P` | party mode on or off |
 | `F` | fullscreen on or off |
-| `T` | day or night look |
+| `T` | day or night look (also clears a custom background) |
 
 Open `index.html?party` to start with the controls already hidden.
 
+## Background colour
+
+Click the palette icon and type a hex colour (`#1a0f2e`, `1a0f2e` or `#fa3` all work), or pick one. Light colours switch the text and glow to the day look automatically. Your colour is remembered; **Reset** goes back to the standard look.
+
+You can also link straight to a colour: `index.html?bg=2a1608`. To set it for everyone, use `background` in `config.js`.
+
 ## Make it yours
 
-Edit `config.js`: title, tagline, theme (`night` or `day`), drift speed, and whether to shuffle.
+Edit `config.js`: title, tagline, theme (`night` or `day`), background colour, drift speed, and whether to shuffle.
 
 ## Change the layout
 

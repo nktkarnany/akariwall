@@ -236,7 +236,7 @@
 
     if (sizes.length === 0) {
       wall.innerHTML =
-        '<p class="empty">No photos yet.<br />Choose a folder above, or drop photos onto this page.</p>';
+        '<p class="empty">No photos yet.<br />Click the folder icon above, or drop photos onto this page.</p>';
       return;
     }
 
@@ -482,8 +482,79 @@
   }
 
   function toggleTheme() {
+    setBackground(null); // switching the look goes back to the standard background
     setTheme(body.classList.contains("night") ? "day" : "night");
   }
+
+  // ---------- background colour (type a hex like #1a0f2e) ----------
+
+  const bgPanel = document.getElementById("bgpanel");
+  const bgButton = document.getElementById("bgbtn");
+  const bgPicker = document.getElementById("bgpicker");
+  const bgHex = document.getElementById("bghex");
+
+  // "1a0f2e", "#1a0f2e" and "#fa3" all work; returns "#rrggbb" or null
+  function parseHex(text) {
+    let hex = text.trim().replace(/^#/, "");
+    if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.replace(/./g, "$&$&");
+    return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex.toLowerCase()}` : null;
+  }
+
+  function setBackground(hex) {
+    if (!hex) {
+      body.classList.remove("custom-bg");
+      body.style.removeProperty("--bg");
+      body.style.removeProperty("--bg-edge");
+      bgHex.value = "";
+      bgHex.classList.remove("invalid");
+      try {
+        localStorage.removeItem("akariwall-bg");
+      } catch (e) {
+        /* ignore */
+      }
+      return;
+    }
+
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    body.style.setProperty("--bg", hex);
+    body.style.setProperty("--bg-edge", `rgba(${r}, ${g}, ${b}, 0.92)`);
+    body.classList.add("custom-bg");
+
+    // light colours get the day look (dark text), dark colours the night look
+    const isLight = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6;
+    body.classList.toggle("day", isLight);
+    body.classList.toggle("night", !isLight);
+
+    bgPicker.value = hex;
+    bgHex.value = hex;
+    bgHex.classList.remove("invalid");
+    try {
+      localStorage.setItem("akariwall-bg", hex);
+    } catch (e) {
+      /* the colour just won't be remembered */
+    }
+  }
+
+  function toggleBgPanel(open = bgPanel.hidden) {
+    bgPanel.hidden = !open;
+    bgButton.setAttribute("aria-expanded", String(open));
+    if (open) bgHex.focus();
+  }
+
+  bgButton.addEventListener("click", () => toggleBgPanel());
+  bgPicker.addEventListener("input", () => setBackground(bgPicker.value));
+  bgHex.addEventListener("input", () => {
+    const hex = parseHex(bgHex.value);
+    if (hex) setBackground(hex);
+    else bgHex.classList.toggle("invalid", bgHex.value.trim() !== "");
+  });
+  document.getElementById("bgreset").addEventListener("click", () => {
+    setBackground(null);
+    setTheme(config.theme);
+  });
+  document.addEventListener("click", (event) => {
+    if (!bgPanel.hidden && !event.target.closest("#bgpanel, #bgbtn")) toggleBgPanel(false);
+  });
 
   let wakeLock = null;
   async function keepAwake() {
@@ -528,6 +599,7 @@
 
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.matches("input, textarea")) return; // typing a hex colour, not a shortcut
     const key = event.key.toLowerCase();
     if (key === "p") toggleParty();
     else if (key === "t") toggleTheme();
@@ -550,6 +622,18 @@
     /* ignore */
   }
   setTheme(savedTheme || config.theme);
+
+  // background: ?bg=1a0f2e in the address, else the last colour you chose, else config.js
+  let savedBg = null;
+  try {
+    savedBg = localStorage.getItem("akariwall-bg");
+  } catch (e) {
+    /* ignore */
+  }
+  const startBg = parseHex(new URLSearchParams(window.location.search).get("bg") || "") ||
+    parseHex(savedBg || "") ||
+    parseHex(config.background || "");
+  if (startBg) setBackground(startBg);
 
   // ?party hides the controls straight away (fullscreen still needs a key press: F)
   if (new URLSearchParams(window.location.search).has("party")) body.classList.add("party");
