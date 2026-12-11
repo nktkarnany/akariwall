@@ -19,6 +19,7 @@
       speed: 1,
       shuffle: true,
       captionSize: 1,
+      photoSize: 1,
     },
     window.AKARI_CONFIG
   );
@@ -30,6 +31,7 @@
   if (params.has("title")) config.title = params.get("title");
   if (params.has("brand")) config.showBrand = true;
   if (Number(params.get("speed")) > 0) config.speed = Number(params.get("speed"));
+  if (Number(params.get("size")) > 0) config.photoSize = Number(params.get("size"));
   if (Number(params.get("captionsize")) > 0) config.captionSize = Number(params.get("captionsize"));
   if (["always", "hover", "off"].includes(params.get("captions"))) config.captions = params.get("captions");
   if (["night", "day"].includes(params.get("theme"))) config.theme = params.get("theme");
@@ -431,12 +433,18 @@
         return [];
       }
     },
+    // resolves true once the photos are really gone from the browser
     async clear() {
       try {
         const db = await this.open();
-        db.transaction("photos", "readwrite").objectStore("photos").clear();
+        return await new Promise((resolve) => {
+          const tx = db.transaction("photos", "readwrite");
+          tx.objectStore("photos").clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = tx.onabort = () => resolve(false);
+        });
       } catch (e) {
-        /* nothing to clear */
+        return true; // storage is blocked, so nothing was saved
       }
     },
   };
@@ -525,14 +533,16 @@
 
   // go back to the demo lamps
   resetButton.addEventListener("click", () => {
-    savedPhotos.clear();
+    const removed = savedPhotos.clear();
     objectUrls.forEach((url) => URL.revokeObjectURL(url));
     objectUrls = [];
     fileNames.clear();
     captions = cleanKeys(window.AKARI_CAPTIONS);
     photos = (window.AKARI_PHOTOS || []).slice();
     resetButton.hidden = true;
-    rebuild().then(() => showToast("Back to the lamps"));
+    Promise.all([rebuild(), removed]).then(([, gone]) =>
+      showToast(gone ? "Back to the lamps. Your photos are removed from this browser" : "Back to the lamps, but your photos could not be removed", 5000)
+    );
   });
 
   document.getElementById("folder").addEventListener("change", (event) => {
@@ -604,6 +614,20 @@
   about.addEventListener("click", (event) => {
     if (event.target === about) setAbout(false); // clicking the empty space closes it
   });
+
+  // ---------- photo size: + and - make every photo bigger or smaller around its centre ----------
+
+  let photoSize = 1;
+  function setPhotoSize(value, announce = true) {
+    photoSize = Math.min(2.2, Math.max(0.5, Math.round(value * 100) / 100));
+    document.documentElement.style.setProperty("--photo-scale", photoSize);
+    try {
+      localStorage.setItem("akariwall-size", String(photoSize));
+    } catch (e) {
+      /* ignore */
+    }
+    if (announce) showToast(`Photo size ${Math.round(photoSize * 100)}%`, 1500);
+  }
 
   // ---------- theme and fullscreen mode ----------
 
@@ -745,7 +769,9 @@
       return; // typing a hex colour, not a shortcut
     }
     const key = event.key.toLowerCase();
-    if (key === "k") toggleFullscreen();
+    if (key === "+" || key === "=") setPhotoSize(photoSize * 1.15);
+    else if (key === "-" || key === "_") setPhotoSize(photoSize / 1.15);
+    else if (key === "k") toggleFullscreen();
     else if (key === "t") toggleTheme();
     else if (key === " ") {
       paused = !paused;
@@ -779,6 +805,15 @@
   }
   document.getElementById("brand-title").textContent = config.title;
   body.classList.toggle("show-brand", Boolean(config.showBrand));
+
+  let savedSize = null;
+  try {
+    savedSize = Number(localStorage.getItem("akariwall-size"));
+  } catch (e) {
+    /* ignore */
+  }
+  // ?size=1.5 in the address, else the last size you chose, else config.js
+  setPhotoSize(params.has("size") ? config.photoSize : savedSize || config.photoSize, false);
 
   let savedTheme = null;
   try {

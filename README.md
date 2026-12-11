@@ -38,7 +38,7 @@ Hosting the photos yourself? List them in `captions.js` instead. Set `captions` 
 
 **Branding.** Your event name needs no code: add it to the address, for example `https://akariwall.art/?title=Acme%20Summit&brand&fullscreen`. For a logo, host your own copy and set `logo` (a path like `images/logo.svg`) and `showBrand: true` in `config.js`.
 
-**Settings in the address.** `title`, `brand`, `speed` (0.5 is slower), `captions` (`always`, `hover` or `off`), `captionsize` (1.5 is 50% bigger), `theme` (`night` or `day`) and `bg` (a hex colour), joined with `&`.
+**Settings in the address.** `title`, `brand`, `speed` (0.5 is slower), `size` (1.5 makes photos 50% bigger), `captions` (`always`, `hover` or `off`), `captionsize` (1.5 is 50% bigger), `theme` (`night` or `day`) and `bg` (a hex colour), joined with `&`.
 
 ## For a screen that runs all day
 
@@ -54,6 +54,7 @@ Hosting the photos yourself? List them in `captions.js` instead. Set `captions` 
 | --- | --- |
 | `K` | fullscreen on or off: hides the controls, shows your logo in the corner |
 | `T` | day or night look |
+| `+` / `-` | make the photos bigger or smaller (remembered in that browser) |
 | `Space` | pause or continue the drift |
 
 The palette icon sets the background: type a hex colour (`#1a0f2e`) or pick one. Light colours switch to the day look automatically. Link straight to one with `?bg=2a1608`.
