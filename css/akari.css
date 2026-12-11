@@ -218,13 +218,6 @@ body::before {
   opacity: 0.8;
 }
 
-.about-links {
-  display: flex;
-  flex-direction: column;
-  margin-top: 1rem;
-  font-size: 0.85rem;
-}
-
 .about a {
   color: inherit;
   text-decoration: underline;
