@@ -18,11 +18,21 @@
       captions: "always",
       speed: 1,
       shuffle: true,
+      captionSize: 1,
     },
     window.AKARI_CONFIG
   );
 
   const params = new URLSearchParams(window.location.search);
+
+  // settings in the address win over config.js, so a name needs no code:
+  // ?title=Acme%20Summit&brand&speed=0.5&captions=hover&theme=day&captionsize=1.5
+  if (params.has("title")) config.title = params.get("title");
+  if (params.has("brand")) config.showBrand = true;
+  if (Number(params.get("speed")) > 0) config.speed = Number(params.get("speed"));
+  if (Number(params.get("captionsize")) > 0) config.captionSize = Number(params.get("captionsize"));
+  if (["always", "hover", "off"].includes(params.get("captions"))) config.captions = params.get("captions");
+  if (["night", "day"].includes(params.get("theme"))) config.theme = params.get("theme");
 
   // Reasonable defaults (from the original wall)
   const IDLE_SPEED = 0.5; // pixels per frame at 60fps
@@ -186,6 +196,7 @@
     }
 
     over() {
+      if (body.classList.contains("fullscreen")) return; // the cursor is hidden there, so a hover would never end
       hovering = true;
       wall.classList.add("dim");
     }
@@ -510,7 +521,7 @@
     const stored = await showFiles(files, true);
     if (sizes.length === 0) showToast("None of those photos could be shown");
     else if ((await stored) === false) showToast(`${sizes.length} photos on the wall (too big to remember after a reload)`, 7000);
-    else showToast(`${sizes.length} photos on the wall`);
+    else showToast(`${sizes.length} photos on the wall. Saved in this browser; the lamp icon clears them`, 6000);
   }
 
   // go back to the demo lamps
@@ -693,6 +704,7 @@
 
   function enterFullscreen() {
     setAbout(false);
+    hovering = false;
     body.classList.add("fullscreen");
     keepAwake();
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -727,7 +739,10 @@
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.target.matches && event.target.matches("input, textarea")) {
-      if (event.key === "Escape") toggleBgPanel(false);
+      if (event.key === "Escape") {
+        toggleBgPanel(false);
+        event.target.blur(); // so the shortcut keys work again
+      }
       return; // typing a hex colour, not a shortcut
     }
     const key = event.key.toLowerCase();
@@ -751,6 +766,7 @@
   document.getElementById("tagline").textContent = config.tagline;
   document.getElementById("about-text").textContent = config.about;
   body.dataset.captions = config.captions;
+  document.documentElement.style.setProperty("--caption-scale", config.captionSize);
 
   // your logo replaces the little lamp dot, and can stay in the corner in fullscreen
   if (config.logo) {
@@ -771,7 +787,8 @@
   } catch (e) {
     /* ignore */
   }
-  setTheme(savedTheme || config.theme);
+  const themeInAddress = ["night", "day"].includes(params.get("theme"));
+  setTheme(themeInAddress ? config.theme : savedTheme || config.theme);
 
   // background: ?bg=1a0f2e in the address, else the last colour you chose, else config.js
   let savedBg = null;
@@ -786,7 +803,10 @@
   if (startBg) setBackground(startBg);
 
   // ?fullscreen hides the controls straight away (the browser only goes fullscreen on a key press: K)
-  if (params.has("fullscreen")) body.classList.add("fullscreen");
+  if (params.has("fullscreen")) {
+    body.classList.add("fullscreen");
+    keepAwake();
+  }
 
   // rebuild when the width changes (the grid is sized from the width)
   let resizeTimer;

@@ -10,6 +10,8 @@ A slow, endless wall of your photos for any screen.
 
 Pick a folder of photos and they drift up the screen on a hand-made grid, each one framed like a paper lamp. Leave it running on a TV, a lobby screen or a gallery wall. Your photos stay on your computer.
 
+**What you need:** a computer or PC stick running Chrome, plugged into the screen. Most smart-TV browsers can't pick a folder, so for those host your own copy (see [For developers](#for-developers)). It shows photos only: no video, prices or promo text.
+
 ## Where it works
 
 The screens show the real app. Everything else in these pictures, the rooms, the people and the photos on the wall, is AI-generated (with Google Gemini), and names like "Your Company" are placeholders.
@@ -26,19 +28,19 @@ The screens show the real app. Everything else in these pictures, the rooms, the
   <img src="docs/preshow.jpg" alt="A historic theatre auditorium with a screen above the stage curtain showing stage and lighting photos" width="760">
 </p>
 
-**A conference or trade-show booth.** Put your company name in the corner.
+**A conference or trade-show booth.** Keep your event or company name in the corner (see Branding below).
 
 <p align="center">
   <img src="docs/booth.jpg" alt="A trade-show booth with visitors at the counter and a wall screen showing conference photos" width="760">
 </p>
 
-**A museum or gallery.** A caption on every picture, on a light background.
+**A museum or gallery.** A caption on every picture, on a light background. Captions are larger in fullscreen, and `captionSize` makes them bigger still.
 
 <p align="center">
   <img src="docs/museum.jpg" alt="A bright art gallery with a wall screen showing captioned pictures on a cream background, beside framed paintings" width="760">
 </p>
 
-**A cafe or shop.** Your menu favourites on a warm background above the counter.
+**A cafe or shop.** Photos of your food and drinks on a warm background above the counter. Photos only, so no prices or offers.
 
 <p align="center">
   <img src="docs/cafe.jpg" alt="A cafe with a wall screen above the counter showing food and drink photos, a barista and two customers" width="760">
@@ -56,13 +58,13 @@ The screens show the real app. Everything else in these pictures, the rooms, the
 
 ## Try it with your photos
 
-Open the demo (or `index.html` from this repo), click the folder icon and pick a folder of photos. You can also drop photos or a whole folder onto the page. Nothing is uploaded, and they're remembered in that browser. Click the lamp icon to go back to the demo lamps.
+Open the demo (or `index.html` from this repo), click the folder icon and pick a folder of photos. You can also drop photos or a whole folder onto the page. Nothing is uploaded. The photos are saved in that browser on that computer, so they're still there after a restart, until you click the lamp icon to go back to the demo lamps. On a shared or venue computer, click it when you're done.
 
 Photos picked this way stay on that device. To show the same photos on every screen, put them in `images/` (see [For developers](#for-developers)).
 
 ## For events and venues
 
-**Fullscreen.** Press `K` (or click the sparkle icon). The wall fills the screen, every control and the cursor hide, and the screen is kept awake where the browser allows. Press `K` or `Esc` to come back. Add `?fullscreen` to the address to start with the controls hidden.
+**Fullscreen.** Press `K` (or click the sparkle icon). The wall fills the screen, every control and the cursor hide, and the screen is asked to stay awake (the browser may refuse). Press `K` or `Esc` to come back. Add `?fullscreen` to the address to start with the controls hidden.
 
 **Captions.** Put a `captions.txt` in the folder you pick, one line per photo:
 
@@ -74,7 +76,17 @@ keynote-02.jpg | Panel: The Future of Light
 
 Hosting the photos yourself? List them in `captions.js` instead. Set `captions` in `config.js` to `"always"` (default), `"hover"` or `"off"`.
 
-**Branding.** In `config.js`, set `title` to your event name and `logo` to your logo's path. Set `showBrand: true` to keep them in the corner in fullscreen.
+**Branding.** Your event name needs no code: add it to the address, for example `https://nktkarnany.github.io/akariwall/?title=Acme%20Summit&brand&fullscreen`. For a logo, host your own copy and set `logo` (a path like `images/logo.svg`) and `showBrand: true` in `config.js`.
+
+**Settings in the address.** `title`, `brand`, `speed` (0.5 is slower), `captions` (`always`, `hover` or `off`), `captionsize` (1.5 is 50% bigger), `theme` (`night` or `day`) and `bg` (a hex colour), joined with `&`.
+
+## For a screen that runs all day
+
+- **Use a computer you can leave on.** A laptop on mains power or a PC stick. Turn off its sleep and screen saver.
+- **Pick the photos once.** The browser remembers them, so they come back after a restart.
+- **Start it by itself.** Make a shortcut that opens Chrome full screen on the wall, and put it in the computer's startup folder. On Windows: `chrome.exe --kiosk "https://nktkarnany.github.io/akariwall/?fullscreen"` (press `Win+R`, type `shell:startup`, and put the shortcut there). Chrome's `--kiosk` flag works the same way on Mac and Linux. I haven't tried every setup, so test yours before the day.
+- **Several screens.** Each computer keeps its own photos, so repeat the steps on each, or host one copy with the photos in `images/` and open it on all of them.
+- **Changing the photos.** Pick the folder again, or edit `images/` and run `node scripts/scan.js` if you host it yourself.
 
 ## Keys and colours
 
@@ -110,7 +122,7 @@ That writes the list to `photos.js`. To scan another folder: `node scripts/scan.
 
 ## Demo images
 
-The 60 paper-lamp illustrations in `images/` were generated for this project. You're free to use and replace them.
+The 60 paper-lamp pictures in `images/` are vector illustrations made for this project, not photos. You're free to use and replace them.
 
 ## License
 

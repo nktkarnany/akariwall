@@ -15,6 +15,7 @@ window.AKARI_CONFIG = {
   captions: "always", // "always", "hover" or "off" (see captions.js)
 
   // ---- behaviour ----
+  captionSize: 1, // 1.5 = captions 50% bigger (they are larger in fullscreen already)
   speed: 1, // 1 = default drift, 0.5 = slower, 2 = faster
   shuffle: true, // mix the photo order every time the page loads
 
