@@ -31,6 +31,7 @@
   let scroll = 0; // how far the wall has scrolled, from 0 to tileHeight
   let speed = 0; // extra speed from the mouse wheel
   let hovering = false;
+  let aboutOpen = false;
   let lastTime = 0;
   let observer;
 
@@ -151,7 +152,7 @@
 
     out() {
       hovering = false;
-      wall.classList.remove("dim");
+      if (!aboutOpen) wall.classList.remove("dim");
     }
 
     // Called every frame: photos ease in from a little lower as they enter the screen
@@ -283,7 +284,7 @@
     lastTime = now;
 
     if (tiles.length) {
-      const idle = hovering ? 0 : IDLE_SPEED * config.speed;
+      const idle = hovering || aboutOpen ? 0 : IDLE_SPEED * config.speed;
       scroll += (idle + speed) * frames;
 
       // the top copy has scrolled away: send it to the bottom with new photos
@@ -469,6 +470,24 @@
     useFiles(files);
   });
 
+  // ---------- about overlay: click the logo ----------
+
+  const about = document.getElementById("about");
+  const logo = document.getElementById("logo");
+
+  // opening it pauses the wall and blurs the photos, like pointing at one does
+  function setAbout(open) {
+    aboutOpen = open;
+    about.classList.toggle("show", open);
+    wall.classList.toggle("dim", open);
+    logo.setAttribute("aria-expanded", String(open));
+  }
+
+  logo.addEventListener("click", () => setAbout(!aboutOpen));
+  about.addEventListener("click", (event) => {
+    if (event.target === about) setAbout(false); // clicking the empty space closes it
+  });
+
   // ---------- theme and party mode ----------
 
   function setTheme(name) {
@@ -566,6 +585,7 @@
   }
 
   function enterParty() {
+    setAbout(false);
     body.classList.add("party");
     keepAwake();
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -599,20 +619,23 @@
 
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.target.matches("input, textarea")) return; // typing a hex colour, not a shortcut
+    if (event.target.matches && event.target.matches("input, textarea")) return; // typing a hex colour, not a shortcut
     const key = event.key.toLowerCase();
     if (key === "p") toggleParty();
     else if (key === "t") toggleTheme();
     else if (key === "f") {
       if (document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen();
-    } else if (key === "escape" && body.classList.contains("party")) exitParty();
+    } else if (key === "escape") {
+      if (aboutOpen) setAbout(false);
+      else if (body.classList.contains("party")) exitParty();
+    }
   });
 
   // ---------- start ----------
 
   document.title = config.title;
-  document.querySelector(".name").lastChild.textContent = config.title;
+  document.getElementById("title").textContent = config.title;
   document.getElementById("tagline").textContent = config.tagline;
 
   let savedTheme = null;

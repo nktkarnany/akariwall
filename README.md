@@ -30,6 +30,10 @@ The layout (`js/layouts.js`) is a fixed set of photo slots of different shapes: 
 
 Phone-sized screens (768px wide and under) use a separate layout.
 
+## About overlay
+
+Click the akariwall logo at the top left. The wall pauses and blurs, and an overlay shows the tagline, a short description and the credit. Click an empty part of the screen, the logo again, or press `Esc` to close it. Edit the description, links and credit in `index.html` (look for `class="about"`), and the tagline in `config.js`.
+
 ## Party mode
 
 Click the sparkle icon or press `P`. It goes fullscreen, hides the controls and the cursor, and asks the screen to stay awake. Press `P` or `Esc` to leave.

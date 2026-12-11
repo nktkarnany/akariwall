@@ -21,8 +21,11 @@
   </head>
   <body class="night loading">
     <header class="bar">
-      <h1 class="name"><span class="dot"></span>akariwall</h1>
-      <p class="tagline" id="tagline"></p>
+      <h1 class="name">
+        <button id="logo" type="button" aria-expanded="false" aria-controls="about" title="About">
+          <span class="dot"></span><span id="title">akariwall</span>
+        </button>
+      </h1>
       <nav class="actions">
         <label class="action" title="Choose a folder of photos" aria-label="Choose a folder of photos">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -47,6 +50,26 @@
         <button id="bgreset" type="button">Reset</button>
       </div>
     </header>
+
+    <section class="about" id="about" aria-label="About akariwall">
+      <div>
+        <p class="about-tagline" id="tagline"></p>
+        <p class="about-text">
+          An endless wall of glowing photos for your TV, party or desk. Drop in a folder of
+          photos and let it drift. Scroll to speed it up, point at a photo to pause the wall.
+        </p>
+        <div class="about-links">
+          <a target="_blank" rel="noopener" href="https://github.com/nktkarnany/akariwall">Source on GitHub</a>
+        </div>
+      </div>
+      <div class="about-footer">
+        <p>©2026 akariwall</p>
+        <p>
+          Made by
+          <a target="_blank" rel="noopener" href="https://ankitkarnany.com/">Ankit Karnany</a>
+        </p>
+      </div>
+    </section>
 
     <main class="wall" id="wall"></main>
 
