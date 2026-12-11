@@ -36,6 +36,11 @@ body {
   height: 100%;
 }
 
+html,
+body {
+  overscroll-behavior: none; /* no pull-to-refresh on phones */
+}
+
 body {
   overflow: hidden;
   background: var(--bg);
@@ -61,7 +66,6 @@ body::after {
   pointer-events: none;
   background-image: var(--fibre);
   opacity: var(--grain-opacity);
-  mix-blend-mode: overlay;
 }
 
 /* soft vignette so photos fade out toward the screen edges */
@@ -115,7 +119,13 @@ body::before {
 .name button:hover,
 .name button:focus-visible {
   opacity: 0.7;
-  outline: none;
+}
+
+.name button:focus-visible,
+.action:focus-visible,
+.action:has(:focus-visible) {
+  outline: 2px solid rgba(255, 190, 110, 0.8);
+  outline-offset: 3px;
 }
 
 .logo-img {
@@ -174,7 +184,6 @@ body::before {
 .action:hover,
 .action:focus-within {
   opacity: 1;
-  outline: none;
   background: rgba(255, 190, 110, 0.14);
 }
 
@@ -310,6 +319,7 @@ body::before {
 
 .wall {
   position: relative;
+  touch-action: none;
   z-index: 10;
   height: 100vh;
   overflow: hidden;
@@ -337,12 +347,13 @@ body::before {
   position: relative;
   margin: 0;
   opacity: 0;
-  transition: opacity 0.8s ease-out, filter 0.5s ease-out;
-  will-change: transform;
+  transform: translateY(30px); /* photos slide up a little as they appear */
+  transition: opacity 0.8s ease-out, transform 1s ease-out, filter 0.5s ease-out;
 }
 
 .lantern.visible {
   opacity: 1;
+  transform: none;
 }
 
 .lantern:hover {
@@ -359,7 +370,7 @@ body.loading .lantern {
 }
 
 /* pointing at a photo blurs the others */
-.wall.dim .lantern:not(:hover) {
+.wall.dim .lantern.visible:not(:hover) {
   filter: blur(5px);
 }
 
@@ -371,13 +382,20 @@ body.loading .lantern {
   z-index: -1;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--halo), transparent);
-  animation: flicker var(--flicker, 6s) ease-in-out infinite;
+  animation: flicker var(--flicker, 6s) ease-in-out infinite paused;
   animation-delay: var(--delay, 0s);
   transition: filter 0.4s ease;
 }
 
-.lantern:hover::before {
-  filter: brightness(1.5);
+/* only glow while on screen */
+.lantern.visible::before {
+  animation-play-state: running;
+}
+
+@media (hover: hover) {
+  .lantern:hover::before {
+    filter: brightness(1.5);
+  }
 }
 
 .paper {
@@ -390,8 +408,10 @@ body.loading .lantern {
   transition: transform 0.3s ease-out;
 }
 
-.lantern:hover .paper {
-  transform: scale(1.4);
+@media (hover: hover) {
+  .lantern:hover .paper {
+    transform: scale(1.4);
+  }
 }
 
 .paper img {
@@ -452,6 +472,13 @@ body[data-captions="hover"] .lantern:hover .caption {
   opacity: 1;
 }
 
+/* touch screens have no hover, so "hover" captions show all the time there */
+@media (hover: none) {
+  body[data-captions="hover"] .caption {
+    opacity: 1;
+  }
+}
+
 /* ---------- event branding ---------- */
 
 .brand {
@@ -485,7 +512,6 @@ body.kiosk {
 
 body.kiosk .bar,
 body.kiosk .about,
-body.kiosk .bgpanel,
 body.kiosk .toast {
   display: none !important;
 }
@@ -519,6 +545,7 @@ body.party {
 
 body.party .bar {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 

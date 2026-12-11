@@ -29,7 +29,7 @@
 
   // Reasonable defaults (from the original wall)
   const IDLE_SPEED = 0.5; // pixels per frame at 60fps
-  const POSITION_BUFFER = 30; // photos slide in from this many pixels lower
+  const MAX_PHOTO_SIZE = 1600; // chosen photos are scaled down to this many pixels
   const LINE_HEIGHT = 40;
   const PAGE_HEIGHT = 800;
 
@@ -38,6 +38,7 @@
   const body = document.body;
   const mobileQuery = window.matchMedia("(max-width: 768px)");
   const canHover = window.matchMedia("(hover: hover)").matches;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches && !isKiosk;
 
   let photos = (window.AKARI_PHOTOS || []).slice(); // list of image URLs
   let sizes = []; // [{ url, ratio }] where ratio = height / width
@@ -48,9 +49,10 @@
   let speed = 0; // extra speed from the mouse wheel
   let hovering = false;
   let aboutOpen = false;
+  let paused = false; // Space pauses the drift
   let lastTime = 0;
-  let lastFrameAt = performance.now();
   let observer;
+  let buildId = 0; // lets a newer rebuild win over an older one that is still loading
 
   // ---------- small helpers ----------
 
@@ -65,26 +67,28 @@
 
   function safeUrl(url) {
     if (url.startsWith("blob:") || url.startsWith("data:")) return url;
-    return encodeURI(url).replace(/#/g, "%23");
+    return encodeURI(url).replace(/[?#]/g, encodeURIComponent);
   }
 
   // ---------- captions ----------
 
   // text for each photo: from captions.js, plus captions.txt when you choose a folder
-  let captions = Object.assign({}, window.AKARI_CAPTIONS);
+  // keys are normalised so a Mac file name (é as two characters) still matches captions.txt
+  function cleanKeys(map) {
+    const clean = {};
+    Object.keys(map || {}).forEach((key) => (clean[key.normalize("NFC")] = map[key]));
+    return clean;
+  }
+
+  let captions = cleanKeys(window.AKARI_CAPTIONS);
   const fileNames = new Map(); // object URL -> original file name
 
   function fileName(url) {
-    if (fileNames.has(url)) return fileNames.get(url);
-    try {
-      return decodeURIComponent(url.split("/").pop().split("?")[0]);
-    } catch (e) {
-      return url;
-    }
+    return fileNames.has(url) ? fileNames.get(url) : url.split("/").pop();
   }
 
   function captionFor(url) {
-    return captions[url] || captions[fileName(url)] || "";
+    return captions[url.normalize("NFC")] || captions[fileName(url).normalize("NFC")] || "";
   }
 
   // one photo per line:  file name | caption   (lines starting with # are ignored)
@@ -104,13 +108,6 @@
     toast.classList.add("show");
     clearTimeout(showToast.timer);
     showToast.timer = setTimeout(() => toast.classList.remove("show"), ms);
-  }
-
-  // Easing function for acceleration until halfway, then deceleration
-  function easing(progress) {
-    return progress < 0.5
-      ? 4 * progress * progress * progress
-      : (progress - 1) * (2 * progress - 2) * (2 * progress - 2) + 1;
   }
 
   // ---------- loading photo shapes ----------
@@ -135,7 +132,7 @@
       }
     }
     await Promise.all(Array.from({ length: 6 }, worker));
-    sizes = results.filter(Boolean);
+    return results.filter(Boolean);
   }
 
   // Take the photo whose shape is closest to the slot, so little gets cropped.
@@ -159,8 +156,6 @@
   class Slot {
     constructor([colStart, colSpan, rowStart, rowSpan, zIndex], rowRatio) {
       this.ratio = (rowSpan * rowRatio) / colSpan; // the height / width this slot wants
-      this.buffer = POSITION_BUFFER;
-      this.shownBuffer = null;
 
       this.el = document.createElement("figure");
       this.el.className = "lantern";
@@ -193,10 +188,6 @@
       this.caption.textContent = captionFor(url);
     }
 
-    isVisible() {
-      return this.el.dataset.visible === "1";
-    }
-
     over() {
       hovering = true;
       wall.classList.add("dim");
@@ -205,22 +196,6 @@
     out() {
       hovering = false;
       if (!aboutOpen) wall.classList.remove("dim");
-    }
-
-    // Called every frame: photos ease in from a little lower as they enter the screen
-    animate() {
-      if (speed !== 0) this.buffer = 0;
-      else if (!this.isVisible()) this.buffer = POSITION_BUFFER;
-      else if (this.buffer > 0) {
-        this.buffer -= 4 * easing(this.buffer / POSITION_BUFFER);
-        if (this.buffer < 0.05) this.buffer = 0;
-      }
-
-      const shown = Math.round(this.buffer * 10) / 10;
-      if (shown !== this.shownBuffer) {
-        this.el.style.transform = `translate3d(0, ${shown}px, 0)`;
-        this.shownBuffer = shown;
-      }
     }
   }
 
@@ -238,8 +213,13 @@
 
       const inner = document.createElement("div");
       inner.className = "box-inner";
-      inner.style.gridTemplateColumns = `repeat(${colSpan * 2}, 1fr)`;
-      inner.style.gridTemplateRows = `repeat(${rowSpan * 2}, 1fr)`;
+      // The box is a grid twice as fine as the big one. A few slots reach past the box's
+      // last track, so make enough tracks of the right size instead of letting the grid
+      // invent extra ones (which would change the slot's shape).
+      const needCols = Math.max(colSpan * 2, ...section.slots.map((s) => s[0] + s[1] - 1));
+      const needRows = Math.max(rowSpan * 2, ...section.slots.map((s) => s[2] + s[3] - 1));
+      inner.style.gridTemplateColumns = `repeat(${needCols}, calc(100% / ${colSpan * 2}))`;
+      inner.style.gridTemplateRows = `repeat(${needRows}, calc(100% / ${rowSpan * 2}))`;
       box.appendChild(inner);
 
       section.slots.forEach((definition) => {
@@ -266,12 +246,11 @@
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            if (entry.intersectionRatio > 0.7) {
-              entry.target.dataset.visible = 1;
-              entry.target.classList.add("visible");
-            }
+            // "mostly on screen", or filling most of the screen (tall slots on a short screen)
+            const fillsScreen =
+              entry.rootBounds && entry.intersectionRect.height > entry.rootBounds.height * 0.7;
+            if (entry.intersectionRatio > 0.7 || fillsScreen) entry.target.classList.add("visible");
           } else {
-            entry.target.dataset.visible = 0;
             entry.target.classList.remove("visible");
           }
         });
@@ -287,9 +266,14 @@
     wall.innerHTML = "";
     tiles = [];
 
+    // the photo under the pointer is gone, so its mouseleave will never come
+    hovering = false;
+    if (!aboutOpen) wall.classList.remove("dim");
+
     if (sizes.length === 0) {
-      wall.innerHTML =
-        '<p class="empty">No photos yet.<br />Click the folder icon above, or drop photos onto this page.</p>';
+      wall.innerHTML = isKiosk
+        ? '<p class="empty">No photos yet.</p>'
+        : '<p class="empty">No photos yet.<br />Click the folder icon above, or drop photos onto this page.</p>';
       return;
     }
 
@@ -313,7 +297,10 @@
   }
 
   async function rebuild() {
-    await loadSizes(photos);
+    const id = ++buildId;
+    const measured = await loadSizes(photos);
+    if (id !== buildId) return; // a newer rebuild started while this one was loading
+    sizes = measured;
     build();
 
     // the intro: the first photos light up one by one, then settle
@@ -334,10 +321,9 @@
   function frame(now) {
     const frames = Math.min(3, (now - lastTime) / 16.667 || 1); // 1 = one frame at 60fps
     lastTime = now;
-    lastFrameAt = performance.now();
 
     if (tiles.length) {
-      const idle = hovering || aboutOpen ? 0 : IDLE_SPEED * config.speed;
+      const idle = hovering || aboutOpen || paused || reduceMotion ? 0 : IDLE_SPEED * config.speed;
       scroll += (idle + speed) * frames;
 
       // the top copy has scrolled away: send it to the bottom with new photos
@@ -352,7 +338,6 @@
       }
 
       place();
-      tiles.forEach((tile) => tile.slots.forEach((slot) => slot.animate()));
     }
 
     requestAnimationFrame(frame);
@@ -403,22 +388,31 @@
   // Your photos are kept in the browser's own storage (IndexedDB), so they are still
   // there after a reload. Nothing leaves your computer.
   const savedPhotos = {
+    connection: null,
     open() {
-      return new Promise((resolve, reject) => {
-        const request = indexedDB.open("akariwall", 1);
-        request.onupgradeneeded = () => request.result.createObjectStore("photos", { autoIncrement: true });
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
+      if (!this.connection) {
+        this.connection = new Promise((resolve, reject) => {
+          const request = indexedDB.open("akariwall", 1);
+          request.onupgradeneeded = () => request.result.createObjectStore("photos", { autoIncrement: true });
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+      return this.connection;
     },
+    // resolves true if everything was stored
     async save(files) {
       try {
         const db = await this.open();
-        const tx = db.transaction("photos", "readwrite");
-        tx.objectStore("photos").clear();
-        files.forEach((file) => tx.objectStore("photos").add(file));
+        return await new Promise((resolve) => {
+          const tx = db.transaction("photos", "readwrite");
+          tx.objectStore("photos").clear();
+          files.forEach((file) => tx.objectStore("photos").add(file));
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = tx.onabort = () => resolve(false); // storage full, for example
+        });
       } catch (e) {
-        /* storage can be blocked or full; the photos just won't be remembered */
+        return false; // storage can be blocked
       }
     },
     async load() {
@@ -444,30 +438,73 @@
   };
 
   const isImage = (file) => file.type && file.type.startsWith("image/");
+
+  // Full-size camera photos use a lot of memory (a 24 megapixel photo is about 100 MB
+  // once decoded). Scale big ones down once, so a big folder stays light on a TV.
+  async function shrink(file) {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, MAX_PHOTO_SIZE / Math.max(bitmap.width, bitmap.height));
+      if (scale === 1) {
+        bitmap.close();
+        return file;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
+      return blob ? new File([blob], file.name, { type: "image/jpeg" }) : file;
+    } catch (e) {
+      return file; // formats the browser can't decode here are used as they are
+    }
+  }
+
+  async function shrinkAll(files) {
+    const result = [];
+    let next = 0;
+    async function worker() {
+      while (next < files.length) {
+        const index = next++;
+        result[index] = await shrink(files[index]);
+      }
+    }
+    await Promise.all(Array.from({ length: 3 }, worker));
+    return result;
+  }
   const isCaptionFile = (file) => (file.name || "").toLowerCase() === "captions.txt";
 
   // files = the photos plus an optional captions.txt
   async function showFiles(files, save) {
-    const images = files.filter(isImage).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    let images = files.filter(isImage).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
     const captionFile = files.find(isCaptionFile);
+    if (save) images = await shrinkAll(images); // saved photos were already scaled
 
-    captions = Object.assign({}, window.AKARI_CAPTIONS);
-    if (captionFile) Object.assign(captions, parseCaptions(await captionFile.text()));
+    const newCaptions = cleanKeys(window.AKARI_CAPTIONS);
+    if (captionFile) Object.assign(newCaptions, cleanKeys(parseCaptions(await captionFile.text())));
 
-    objectUrls.forEach((url) => URL.revokeObjectURL(url));
-    fileNames.clear();
+    // swap everything in one go, and only throw the old URLs away once the new wall is up
+    const oldUrls = objectUrls;
+    const newNames = new Map();
     objectUrls = images.map((file) => {
       const url = URL.createObjectURL(file);
-      fileNames.set(url, file.name);
+      newNames.set(url, file.name);
       return url;
     });
+    captions = newCaptions;
+    fileNames.clear();
+    newNames.forEach((name, url) => fileNames.set(url, name));
     photos = objectUrls;
     resetButton.hidden = false;
-    if (save) savedPhotos.save(captionFile ? [...images, captionFile] : images);
-    return rebuild();
+
+    const stored = save ? savedPhotos.save(captionFile ? [...images, captionFile] : images) : null;
+    await rebuild();
+    oldUrls.forEach((url) => URL.revokeObjectURL(url));
+    return stored;
   }
 
-  function useFiles(files) {
+  async function useFiles(files) {
     const count = files.filter(isImage).length;
 
     if (count === 0) {
@@ -476,7 +513,10 @@
     }
 
     showToast(`Loading ${count} photos...`, 8000);
-    showFiles(files, true).then(() => showToast(`${count} photos on the wall`));
+    const stored = await showFiles(files, true);
+    if (sizes.length === 0) showToast("None of those photos could be shown");
+    else if ((await stored) === false) showToast(`${sizes.length} photos on the wall (too big to remember after a reload)`, 7000);
+    else showToast(`${sizes.length} photos on the wall`);
   }
 
   // go back to the demo lamps
@@ -485,7 +525,7 @@
     objectUrls.forEach((url) => URL.revokeObjectURL(url));
     objectUrls = [];
     fileNames.clear();
-    captions = Object.assign({}, window.AKARI_CAPTIONS);
+    captions = cleanKeys(window.AKARI_CAPTIONS);
     photos = (window.AKARI_PHOTOS || []).slice();
     resetButton.hidden = true;
     rebuild().then(() => showToast("Back to the lamps"));
@@ -493,6 +533,7 @@
 
   document.getElementById("folder").addEventListener("change", (event) => {
     useFiles(Array.from(event.target.files));
+    event.target.value = ""; // so choosing the same folder again still counts
   });
 
   // Dropped folders come as "entries" that have to be read one level at a time.
@@ -591,7 +632,7 @@
     return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex.toLowerCase()}` : null;
   }
 
-  function setBackground(hex) {
+  function setBackground(hex, typed = false) {
     if (!hex) {
       body.classList.remove("custom-bg");
       body.style.removeProperty("--bg");
@@ -617,7 +658,7 @@
     body.classList.toggle("night", !isLight);
 
     bgPicker.value = hex;
-    bgHex.value = hex;
+    if (!typed) bgHex.value = hex; // never rewrite the text while someone is typing it
     bgHex.classList.remove("invalid");
     try {
       localStorage.setItem("akariwall-bg", hex);
@@ -636,7 +677,7 @@
   bgPicker.addEventListener("input", () => setBackground(bgPicker.value));
   bgHex.addEventListener("input", () => {
     const hex = parseHex(bgHex.value);
-    if (hex) setBackground(hex);
+    if (hex) setBackground(hex, true);
     else bgHex.classList.toggle("invalid", bgHex.value.trim() !== "");
   });
   document.getElementById("bgreset").addEventListener("click", () => {
@@ -689,17 +730,29 @@
     if (!document.hidden && (isKiosk || body.classList.contains("party"))) keepAwake();
   });
 
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  }
+
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.target.matches && event.target.matches("input, textarea")) return; // typing a hex colour, not a shortcut
+    if (event.target.matches && event.target.matches("input, textarea")) {
+      if (event.key === "Escape") toggleBgPanel(false);
+      return; // typing a hex colour, not a shortcut
+    }
+    if (isKiosk) return; // an unattended screen ignores the keyboard, except F for fullscreen
     const key = event.key.toLowerCase();
     if (key === "p") toggleParty();
     else if (key === "t") toggleTheme();
-    else if (key === "f") {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else document.documentElement.requestFullscreen();
-    } else if (key === "escape") {
-      if (aboutOpen) setAbout(false);
+    else if (key === " ") {
+      paused = !paused;
+      showToast(paused ? "Paused: press Space to continue" : "Moving again", 1500);
+      event.preventDefault();
+    } else if (key === "f") toggleFullscreen();
+    else if (key === "escape") {
+      if (!bgPanel.hidden) toggleBgPanel(false);
+      else if (aboutOpen) setAbout(false);
       else if (body.classList.contains("party")) exitParty();
     }
   });
@@ -755,7 +808,7 @@
 
     // if the animation freezes while the page is visible, reload
     setInterval(() => {
-      if (!document.hidden && performance.now() - lastFrameAt > 60000) window.location.reload();
+      if (!document.hidden && performance.now() - lastTime > 60000) window.location.reload();
     }, 30000);
 
     // after an unexpected error, try again from scratch
@@ -783,7 +836,8 @@
   });
 
   // show the photos from last time if there are any, otherwise the lamps
-  savedPhotos.load().then((saved) => {
+  const gaveUp = new Promise((resolve) => setTimeout(() => resolve([]), 3000));
+  Promise.race([savedPhotos.load(), gaveUp]).then((saved) => {
     if (saved.length > 0) showFiles(saved, false);
     else rebuild();
   });

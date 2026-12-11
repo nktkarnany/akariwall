@@ -62,6 +62,7 @@ Hosting the photos yourself? List them in `captions.js` instead. Set `captions` 
 | `P` | party mode: fullscreen, no controls, screen kept awake where the browser allows |
 | `F` | fullscreen on or off |
 | `T` | day or night look |
+| `Space` | pause or continue the drift |
 
 The sparkle icon also starts party mode, and `?party` in the address starts with the controls hidden.
 
