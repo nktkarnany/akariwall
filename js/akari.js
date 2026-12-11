@@ -618,7 +618,7 @@
   // ---------- photo size: + and - make every photo bigger or smaller around its centre ----------
 
   let photoSize = 1;
-  function setPhotoSize(value, announce = true) {
+  function setPhotoSize(value) {
     photoSize = Math.min(2.2, Math.max(0.5, Math.round(value * 100) / 100));
     document.documentElement.style.setProperty("--photo-scale", photoSize);
     try {
@@ -626,8 +626,19 @@
     } catch (e) {
       /* ignore */
     }
-    if (announce) showToast(`Photo size ${Math.round(photoSize * 100)}%`, 1500);
   }
+
+  // direction is 1 (bigger, the + key or button) or -1 (smaller); the message shows which
+  function changePhotoSize(direction) {
+    const before = photoSize;
+    setPhotoSize(direction > 0 ? photoSize * 1.15 : photoSize / 1.15);
+    const sign = direction > 0 ? "+" : "\u2212";
+    const limit = photoSize === before ? (direction > 0 ? " (biggest)" : " (smallest)") : "";
+    showToast(`${sign} Photo size ${Math.round(photoSize * 100)}%${limit}`, 1500);
+  }
+
+  document.getElementById("bigger").addEventListener("click", () => changePhotoSize(1));
+  document.getElementById("smaller").addEventListener("click", () => changePhotoSize(-1));
 
   // ---------- theme and fullscreen mode ----------
 
@@ -769,8 +780,8 @@
       return; // typing a hex colour, not a shortcut
     }
     const key = event.key.toLowerCase();
-    if (key === "+" || key === "=") setPhotoSize(photoSize * 1.15);
-    else if (key === "-" || key === "_") setPhotoSize(photoSize / 1.15);
+    if (key === "+" || key === "=") changePhotoSize(1);
+    else if (key === "-" || key === "_") changePhotoSize(-1);
     else if (key === "k") toggleFullscreen();
     else if (key === "t") toggleTheme();
     else if (key === " ") {
@@ -813,7 +824,7 @@
     /* ignore */
   }
   // ?size=1.5 in the address, else the last size you chose, else config.js
-  setPhotoSize(params.has("size") ? config.photoSize : savedSize || config.photoSize, false);
+  setPhotoSize(params.has("size") ? config.photoSize : savedSize || config.photoSize);
 
   let savedTheme = null;
   try {

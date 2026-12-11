@@ -18,7 +18,7 @@
     />
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="stylesheet" href="css/akari.css?v=4" />
+    <link rel="stylesheet" href="css/akari.css?v=5" />
   </head>
   <body class="night loading">
     <header class="bar">
@@ -35,6 +35,12 @@
         </label>
         <button class="action" id="reset" type="button" title="Back to the lamps" aria-label="Back to the lamps" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="6" ry="7.5"/><path d="M9.5 5.5h5M9.5 20.5h5M12 2v3.5"/></svg>
+        </button>
+        <button class="action" id="smaller" type="button" title="Smaller photos (-)" aria-label="Smaller photos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+        </button>
+        <button class="action" id="bigger" type="button" title="Bigger photos (+)" aria-label="Bigger photos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
         </button>
         <button class="action" id="bgbtn" type="button" title="Background colour" aria-label="Background colour" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
@@ -81,6 +87,6 @@
     <script src="photos.js"></script>
     <script src="captions.js"></script>
     <script src="js/layouts.js?v=2"></script>
-    <script src="js/akari.js?v=4"></script>
+    <script src="js/akari.js?v=5"></script>
   </body>
 </html>

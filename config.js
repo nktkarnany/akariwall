@@ -3,7 +3,7 @@ window.AKARI_CONFIG = {
   // ---- words ----
   title: "akariwall", // your event or venue name
   tagline: "A Slow, Endless Wall of Photos",
-  about: "Photos drift slowly up the screen, each one framed like a glowing paper lamp. Scroll to speed it up, hover over a photo to pause, press + or - to change the photo size.",
+  about: "Photos drift slowly up the screen, each one framed like a glowing paper lamp. Scroll to speed it up, hover over a photo to pause, use + and - to change the photo size.",
 
   // ---- branding ----
   logo: "", // path to your logo, e.g. "images/logo.svg" (replaces the little lamp dot)

@@ -20,6 +20,8 @@ Pick a folder of photos and they drift up the screen on a hand-made grid, each o
 
 Open the demo (or `index.html` from this repo), click the folder icon and pick a folder of photos. You can also drop photos or a whole folder onto the page. Nothing is uploaded. The photos are saved in that browser on that computer, so they're still there after a restart, until you click the lamp icon to go back to the demo lamps. On a shared or venue computer, click it when you're done.
 
+**How many photos?** About 250 is ideal: enough that the same photo rarely comes back while people are watching. Fewer than about 60 will repeat quickly.
+
 Photos picked this way stay on that device. To show the same photos on every screen, put them in `images/` (see [For developers](#for-developers)).
 
 ## For events and venues
@@ -54,7 +56,7 @@ Hosting the photos yourself? List them in `captions.js` instead. Set `captions` 
 | --- | --- |
 | `K` | fullscreen on or off: hides the controls, shows your logo in the corner |
 | `T` | day or night look |
-| `+` / `-` | make the photos bigger or smaller (remembered in that browser) |
+| `+` / `-` | make the photos bigger or smaller, like the plus and minus icons in the top bar (remembered in that browser) |
 | `Space` | pause or continue the drift |
 
 The palette icon sets the background: type a hex colour (`#1a0f2e`) or pick one. Light colours switch to the day look automatically. Link straight to one with `?bg=2a1608`.
