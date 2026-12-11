@@ -254,24 +254,12 @@ body::before {
 
 /* settings panel: photo size, day or night, background colour */
 
-.settings {
-  position: absolute;
-  top: 3.6rem;
-  right: 1.5rem;
+.settings-body {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  width: 16.5rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid rgba(255, 190, 110, 0.3);
-  border-radius: 12px;
-  background: var(--bg);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-  font-size: 0.85rem;
-}
-
-.settings[hidden] {
-  display: none;
+  gap: 1.1rem;
+  max-width: 345px;
+  font-size: 0.95rem;
 }
 
 .setting {
@@ -622,10 +610,6 @@ body.fullscreen .bar {
 
   .actions {
     gap: 0.2rem;
-  }
-
-  .settings {
-    right: 1rem;
   }
 
   .about {

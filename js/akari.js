@@ -58,6 +58,7 @@
   let speed = 0; // extra speed from the mouse wheel
   let hovering = false;
   let aboutOpen = false;
+  let settingsOpen = false;
   let paused = false; // Space pauses the drift
   let lastTime = 0;
   let observer;
@@ -331,7 +332,7 @@
     lastTime = now;
 
     if (tiles.length) {
-      const idle = hovering || aboutOpen || paused || reduceMotion ? 0 : IDLE_SPEED * config.speed;
+      const idle = hovering || aboutOpen || settingsOpen || paused || reduceMotion ? 0 : IDLE_SPEED * config.speed;
       scroll += (idle + speed) * frames;
 
       // the top copy has scrolled away: send it to the bottom with new photos
@@ -604,6 +605,7 @@
 
   // opening it pauses the wall and blurs the photos, like pointing at one does
   function setAbout(open) {
+    if (open && settingsOpen) toggleSettings(false); // one panel at a time
     aboutOpen = open;
     about.classList.toggle("show", open);
     wall.classList.toggle("dim", open);
@@ -707,11 +709,18 @@
     }
   }
 
-  function toggleSettings(open = settingsPanel.hidden) {
-    settingsPanel.hidden = !open;
+  // opens like the about panel and pauses the drift, but keeps the photos sharp so you can see what you change
+  function toggleSettings(open = !settingsOpen) {
+    if (open) setAbout(false);
+    settingsOpen = open;
+    settingsPanel.classList.toggle("show", open);
     settingsButton.setAttribute("aria-expanded", String(open));
     if (open) document.getElementById("smaller").focus();
   }
+
+  settingsPanel.addEventListener("click", (event) => {
+    if (event.target === settingsPanel) toggleSettings(false); // clicking the empty space closes it
+  });
 
   settingsButton.addEventListener("click", () => toggleSettings());
   bgPicker.addEventListener("input", () => setBackground(bgPicker.value));
@@ -723,9 +732,6 @@
   document.getElementById("bgreset").addEventListener("click", () => {
     setBackground(null);
     setTheme(config.theme);
-  });
-  document.addEventListener("click", (event) => {
-    if (!settingsPanel.hidden && !event.target.closest("#settings, #settingsbtn")) toggleSettings(false);
   });
 
   let wakeLock = null;
@@ -739,6 +745,7 @@
 
   function enterFullscreen() {
     setAbout(false);
+    toggleSettings(false);
     hovering = false;
     body.classList.add("fullscreen");
     keepAwake();
@@ -797,7 +804,7 @@
       showToast(paused ? "Paused: press Space to continue" : "Moving again", 1500);
       event.preventDefault();
     } else if (key === "escape") {
-      if (!settingsPanel.hidden) toggleSettings(false);
+      if (settingsOpen) toggleSettings(false);
       else if (aboutOpen) setAbout(false);
       else if (body.classList.contains("fullscreen")) exitFullscreen();
     }
