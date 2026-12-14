@@ -255,7 +255,9 @@ body::before {
 /* settings panel: photo size, day or night, background colour */
 
 .settings-body {
+  align-self: flex-end; /* opens under the settings icon, on the right */
   display: flex;
+  width: min(100%, 345px);
   flex-direction: column;
   gap: 1.1rem;
   max-width: 345px;

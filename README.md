@@ -26,7 +26,7 @@ Photos picked this way stay on that device. To show the same photos on every scr
 
 ## For events and venues
 
-**Fullscreen.** Press `K` (or click the sparkle icon). The wall fills the screen, every control and the cursor hide, and the screen is asked to stay awake (the browser may refuse). Press `K` or `Esc` to come back. Add `?fullscreen` to the address to start with the controls hidden.
+**Fullscreen.** Press `F` (or click the sparkle icon). The wall fills the screen, every control and the cursor hide, and the screen is asked to stay awake (the browser may refuse). Press `F` or `Esc` to come back. Add `?fullscreen` to the address to start with the controls hidden.
 
 **Captions.** Put a `captions.txt` in the folder you pick, one line per photo:
 
@@ -54,7 +54,7 @@ Hosting the photos yourself? List them in `captions.js` instead. Set `captions` 
 
 | Key | Does |
 | --- | --- |
-| `K` | fullscreen on or off: hides the controls, shows your logo in the corner |
+| `F` | fullscreen on or off: hides the controls, shows your logo in the corner |
 | `T` | day or night look |
 | `+` / `-` | make the photos bigger or smaller, like the photo size buttons in settings (remembered in that browser) |
 | `Space` | pause or continue the drift |

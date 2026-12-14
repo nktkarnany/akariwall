@@ -752,7 +752,7 @@
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
-    showToast("Fullscreen: press K or Esc to leave");
+    showToast("Fullscreen: press F or Esc to leave");
   }
 
   function exitFullscreen() {
@@ -797,7 +797,7 @@
     const key = event.key.toLowerCase();
     if (key === "+" || key === "=") changePhotoSize(1);
     else if (key === "-" || key === "_") changePhotoSize(-1);
-    else if (key === "k") toggleFullscreen();
+    else if (key === "f") toggleFullscreen();
     else if (key === "t") toggleTheme();
     else if (key === " ") {
       paused = !paused;
@@ -862,7 +862,7 @@
     parseHex(config.background || "");
   if (startBg) setBackground(startBg);
 
-  // ?fullscreen hides the controls straight away (the browser only goes fullscreen on a key press: K)
+  // ?fullscreen hides the controls straight away (the browser only goes fullscreen on a key press: F)
   if (params.has("fullscreen")) {
     body.classList.add("fullscreen");
     keepAwake();
