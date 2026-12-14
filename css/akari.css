@@ -257,10 +257,14 @@ body::before {
 .settings-body {
   align-self: flex-end; /* opens under the settings icon, on the right */
   display: flex;
-  width: min(100%, 345px);
+  box-sizing: border-box;
+  width: min(100%, 18rem);
   flex-direction: column;
   gap: 1.1rem;
-  max-width: 345px;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(255, 190, 110, 0.3);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent); /* photos behind it don't get in the way of the text */
   font-size: 0.95rem;
 }
 
